@@ -618,7 +618,7 @@ const v4Card = (look) => (p, i) => {
   <div class="pcard" data-i="${i}" aria-label="${i + 1} of ${N}">
     <div class="pcard-body v4-body">
       <span class="v4-label"><span>${l1}</span>${l2 ? `<span>${l2}</span>` : ""}</span>
-      <span class="v4-amount">${p.amount}</span>
+      <span class="v4-amount">${p.amount}<img class="v4-stale" src="assets/v4/icon-clock-16.svg" width="16" height="16" alt="" draggable="false" /></span>
       <span class="v4-count">${i + 1} of ${N}</span>
     </div>
   </div>`;
@@ -1058,13 +1058,14 @@ nameInputs.forEach((r) => r.addEventListener("change", () => {
 const flexLinkTile = document.getElementById("flexLinkTile");
 flexLinkTile.addEventListener("click", () => openApp("flex", flexLinkTile, { source: "widget" }));
 
-/* Widget 1 states.
-   launch: nothing cached yet → status tile "Loading…" until the first fetch returns, then the flipper.
-   failed (not loading: no cache / cache > 24h): status tile "Couldn't load" + Try again (bottom half).
-   retrying: Try again tapped → "Trying again…" with a spinner, then balances or back to failed.
-   empty (API returned no purses): status tile "Flex Card rewards · None yet · See how to earn".
-   second: cached balances show straight away; a failed refresh keeps them while they're < 24h old.
-   Android: one status layout (same views as a purse) with text / icon / visibility swapped per state. */
+/* Widget 1 states (layouts from the state sketches).
+   launch: nothing cached yet → Loading (spinner + "Loading…") until the first fetch returns, then the flipper.
+   loading: holds that Loading tile.
+   failed (no cache / cache > 24h): "Unable to load · Please try again." + Retry button.
+   retrying: Retry tapped → spinner in the button, then balances or back to failed.
+   empty (API returned no purses): "Flex Card rewards · None yet · See how to earn".
+   second: cached balances show straight away and refresh quietly.
+   stale: refresh failed, cache < 24h → cached balances with a clock beside each amount. */
 const balanceInputs = [...document.querySelectorAll('input[name="balance"]')];
 const retryInputs = [...document.querySelectorAll('input[name="retry"]')];
 const STATUS_STATES = ["loading", "failed", "retrying", "empty"];
@@ -1072,25 +1073,12 @@ const showsStatus = (state) => STATUS_STATES.includes(state);
 const FETCH_MS = 1600;
 let fetchTimer = null;
 const flexStatusTile = document.getElementById("flexStatusTile");
-const STATUS_COPY = {
-  loading:  { l1: "Flex Card", l2: "balances", headline: "",              action: "Loading\u2026" },
-  failed:   { l1: "Flex Card", l2: "balances", headline: "Couldn\u2019t load", action: "Try again" },
-  retrying: { l1: "Flex Card", l2: "balances", headline: "Couldn\u2019t load", action: "Trying again\u2026" },
-  empty:    { l1: "Flex Card", l2: "rewards",  headline: "None yet",      action: "See how to earn" },
-};
+const statusRetry = document.getElementById("statusRetry");
 function renderStatus(state) {
-  const c = STATUS_COPY[state];
-  if (!c) return;
+  if (!showsStatus(state)) return;
   flexStatusTile.dataset.state = state;
-  document.getElementById("statusL1").textContent = c.l1;
-  document.getElementById("statusL2").textContent = c.l2;
-  document.getElementById("statusHeadline").textContent = c.headline;
-  document.getElementById("statusActionText").textContent = c.action;
-  const action = document.getElementById("statusAction");
-  action.disabled = state === "loading" || state === "retrying";
-  action.setAttribute("aria-label", state === "failed" ? "Try again to load Flex Card balances"
-    : state === "empty" ? "See how to earn Flex Card rewards"
-    : state === "loading" ? "Loading Flex Card balances" : c.action);
+  document.getElementById("statusRetryText").textContent = state === "retrying" ? "Retrying\u2026" : "Retry";
+  statusRetry.disabled = state === "retrying";
 }
 // A fresh widget (re)bind starts on the first purse, with auto-advance back on
 function resetPurses() {
@@ -1108,7 +1096,7 @@ function applyBalance(state) {
 function setBalance(state, { animate = true } = {}) {
   clearTimeout(fetchTimer);
   balanceInputs.forEach((r) => (r.checked = r.value === state));
-  if (state === "launch" || state === "second") resetPurses();
+  if (state === "launch" || state === "second" || state === "stale") resetPurses();
   if (state === "launch" && animate) {
     applyBalance("loading");
     fetchTimer = setTimeout(() => applyBalance("launch"), FETCH_MS);
@@ -1124,10 +1112,7 @@ function retry() {
   }, FETCH_MS);
 }
 document.getElementById("statusOpen").addEventListener("click", () => openApp("flex", flexStatusTile, { source: "widget" }));
-document.getElementById("statusAction").addEventListener("click", () => {
-  if (phone.dataset.balance === "failed") retry();
-  else if (phone.dataset.balance === "empty") openApp("flex", flexStatusTile, { source: "widget" });
-});
+statusRetry.addEventListener("click", retry);
 balanceInputs.forEach((r) => r.addEventListener("change", () => {
   if (phone.dataset.answer !== "pager") setAnswer("pager");
   setBalance(r.value);

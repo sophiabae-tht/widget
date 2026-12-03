@@ -18,7 +18,7 @@
   <title>Widget prototype · v2/link</title>
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=131" />
+  <link rel="stylesheet" href="styles.css?v=133" />
 </head>
 <body>
   <main class="stage">
@@ -81,23 +81,39 @@
                 <span class="tile-icon"><img src="assets/icon-cardholder.svg" width="16" height="16" alt="" /></span>
               </button>
 
-              <!-- Widget 1 status tile: loading, couldn't load, and no purses. Same 112px tile and the
-                   same four spots as a purse (label, bold line, bottom-left line, bottom-right control),
-                   so it's one RemoteViews layout with its text, icon and visibility swapped. -->
+              <!-- Widget 1 status tile (loading / unable to load / no purses), from the state sketches.
+                   One RemoteViews layout per state; each fills the same 112px tile. -->
               <div class="tile tile--status" id="flexStatusTile" role="group" aria-label="Flex Card balances">
-                <span class="v4-icon tile-icon" aria-hidden="true"><img src="assets/icon-cardholder.svg" width="16" height="16" alt="" draggable="false" /></span>
+                <!-- Tapping the tile (outside Retry) opens Care hub › Flex card -->
                 <button class="status-open" id="statusOpen" type="button" aria-label="Open Flex card in Care hub"></button>
-                <span class="status-body" aria-live="polite">
-                  <span class="v4-label"><span id="statusL1">Flex Card</span><span id="statusL2">balances</span></span>
-                  <span class="status-headline" id="statusHeadline">Couldn&rsquo;t load</span>
+
+                <!-- Loading: spinner + "Loading…", centred -->
+                <span class="status-loading" aria-live="polite">
+                  <span class="status-spinner status-spinner--lg" aria-hidden="true"></span>
+                  <span class="status-loading-text">Loading&hellip;</span>
                 </span>
-                <button class="status-action" id="statusAction" type="button">
-                  <span class="status-action-text" id="statusActionText">Try again</span>
-                  <span class="status-action-icon" aria-hidden="true">
-                    <img class="status-retry" src="assets/v4/icon-arrow-clockwise-16.svg" width="16" height="16" alt="" draggable="false" />
+
+                <!-- Unable to load: title, warning icon, one line of help, Retry button -->
+                <span class="status-error">
+                  <span class="v4-icon tile-icon" aria-hidden="true"><img src="assets/v4/icon-warning-circle-16.svg" width="16" height="16" alt="" draggable="false" /></span>
+                  <span class="status-title"><span>Unable</span><span>to load</span></span>
+                  <span class="status-help">Please try again.</span>
+                </span>
+                <button class="status-retry-btn" id="statusRetry" type="button" aria-label="Retry loading Flex Card balances">
+                  <span class="status-retry-ico" aria-hidden="true">
+                    <img src="assets/v4/icon-arrow-clockwise-16.svg" width="16" height="16" alt="" draggable="false" />
                     <span class="status-spinner"></span>
                   </span>
+                  <span id="statusRetryText">Retry</span>
                 </button>
+
+                <!-- No purses: label, "None yet", "See how to earn" -->
+                <span class="status-empty">
+                  <span class="v4-icon tile-icon" aria-hidden="true"><img src="assets/icon-cardholder.svg" width="16" height="16" alt="" draggable="false" /></span>
+                  <span class="v4-label"><span>Flex Card</span><span>rewards</span></span>
+                  <span class="status-headline">None yet</span>
+                  <span class="status-link">See how to earn</span>
+                </span>
               </div>
 
               <button class="tile" id="callTile" type="button">
@@ -241,37 +257,38 @@
           <label><input type="radio" name="balance" value="failed" /><span><b>Not loading</b>No cache, or &gt; 24h old</span></label>
           <label><input type="radio" name="balance" value="empty" /><span><b>No balances</b>API returned no purses</span></label>
           <label><input type="radio" name="balance" value="second" /><span><b>Second launch</b>Last balances cached</span></label>
+          <label><input type="radio" name="balance" value="stale" /><span><b>Out of date</b>Refresh failed, cache &lt; 24h</span></label>
         </div>
         <div class="balance-points" data-for="launch">
           <ul class="widget-points">
-            <li>Nothing is cached yet, so the tile opens as the status tile: &ldquo;Flex Card balances&rdquo;, then &ldquo;Loading&hellip;&rdquo; bottom left with a small spinner where the &rsaquo; goes.</li>
+            <li>Nothing is cached yet, so the tile opens as <b>Loading</b> (spinner and &ldquo;Loading&hellip;&rdquo;) while the first fetch runs.</li>
             <li>When balances arrive, it switches to the flippable tile on the first purse. If the first fetch fails, it goes to <b>Not loading</b>.</li>
             <li>No &ldquo;as of&rdquo; on the widget; Care hub &rsaquo; Flex card shows &ldquo;As of &hellip;&rdquo;. A purse that really is $0 still shows <b>$0.00</b>.</li>
           </ul>
           <button class="reset balance-replay" id="replayLaunch" type="button">Replay launch</button>
-          <p class="notes-android"><i>Android</i>android:initialLayout is the status layout in its loading state (ProgressBar visible, action text &ldquo;Loading&hellip;&rdquo;), so the tile is never blank while onUpdate() runs the first fetch. On success, updateAppWidget() with the flipper layout and cache the response with its fetch time.</p>
+          <p class="notes-android"><i>Android</i>android:initialLayout is the Loading layout, so the tile is never blank while onUpdate() runs the first fetch. On success, updateAppWidget() with the flipper layout and cache the response with its fetch time.</p>
         </div>
         <div class="balance-points" data-for="loading">
           <ul class="widget-points">
-            <li>Shown only when there&rsquo;s nothing to show yet: the widget was just added (or the app&rsquo;s data was cleared) and the first fetch is running.</li>
-            <li>Same tile and spots as a purse: <b>Flex Card balances</b>, the bold line left empty, <b>Loading&hellip;</b> where &ldquo;1 of 4&rdquo; goes and a small spinner where the &rsaquo; goes. No skeleton bars or shimmer (a widget can&rsquo;t draw them).</li>
+            <li>Only when there&rsquo;s nothing to show yet: the widget was just added (or the app&rsquo;s data was cleared) and the first fetch is running.</li>
+            <li>A spinner with <b>Loading&hellip;</b> under it, centred in the tile. No label, no icon, no skeleton bars or shimmer (a widget can&rsquo;t draw them).</li>
             <li>Later refreshes never show this: the widget keeps the balances it has while it refreshes (see <b>Second launch</b>).</li>
-            <li>The top half opens Care hub &rsaquo; Flex card; the bottom half does nothing until the fetch finishes. Balances arrive &rarr; the flippable tile. The fetch fails &rarr; <b>Not loading</b>.</li>
+            <li>Tapping the tile opens Care hub &rsaquo; Flex card. Balances arrive &rarr; the flippable tile. The fetch fails &rarr; <b>Not loading</b>.</li>
           </ul>
-          <p class="notes-android"><i>Android</i>android:initialLayout = the status layout in this state, so the launcher draws it before onUpdate() runs. ProgressBar (indeterminate, 16dp, brand tint via android:indeterminateTint) visible, &#8635; ImageView GONE, action text &ldquo;Loading&hellip;&rdquo;, bold line empty. No click on the bottom half. Content description: &ldquo;Loading Flex Card balances&rdquo;. If the fetch takes more than ~15s, switch to the failed state.</p>
+          <p class="notes-android"><i>Android</i>Loading layout = android:initialLayout, so the launcher draws it before onUpdate() runs: a vertical LinearLayout, gravity center, with a ProgressBar (indeterminate, 24dp, android:indeterminateTint brand) over a TextView &ldquo;Loading&hellip;&rdquo;. Tile root opens Care hub &rsaquo; Flex card. Content description: &ldquo;Loading Flex Card balances&rdquo;. If the fetch takes more than ~15s, switch to the Unable to load layout.</p>
         </div>
         <div class="balance-points" data-for="failed">
           <ul class="widget-points">
             <li>Network or API error with nothing cached, or the cache is more than 24 hours old (cut-off to confirm with Nicole).</li>
-            <li>The tile says what happened and how to fix it, in the same spots as a purse: <b>Flex Card balances</b>, <b>Couldn&rsquo;t load</b> where the amount goes, and <b>Try again</b> with &#8635; where &ldquo;1 of 4&rdquo; and &rsaquo; go. No red, no error codes, never $0.00 or &ldquo;&mdash;&rdquo;.</li>
-            <li>Bottom half = Try again: the &#8635; turns into a spinner and the text reads &ldquo;Trying again&hellip;&rdquo;. Balances arrive &rarr; the flippable tile. Still failing &rarr; back to Couldn&rsquo;t load.</li>
-            <li>Top half still opens Care hub &rsaquo; Flex card, the same as on a purse.</li>
+            <li><b>Unable to load</b> as the title, a warning icon where the wallet icon goes, <b>Please try again.</b> under it and a full-width <b>Retry</b> button at the bottom. No red, no error codes, never $0.00 or &ldquo;&mdash;&rdquo;.</li>
+            <li>Tapping Retry: the &#8635; in the button turns into a spinner and the text reads &ldquo;Retrying&hellip;&rdquo;. Balances arrive &rarr; the flippable tile. Still failing &rarr; back to Unable to load.</li>
+            <li>Tapping anywhere else on the tile opens Care hub &rsaquo; Flex card, which shows the same error with its own Try again.</li>
           </ul>
-          <div class="widget-switch retry-switch" role="radiogroup" aria-label="What Try again does in this prototype">
-            <label><input type="radio" name="retry" value="fail" checked /><span><b>Try again</b>Still fails</span></label>
-            <label><input type="radio" name="retry" value="ok" /><span><b>Try again</b>Balances load</span></label>
+          <div class="widget-switch retry-switch" role="radiogroup" aria-label="What Retry does in this prototype">
+            <label><input type="radio" name="retry" value="fail" checked /><span><b>Retry</b>Still fails</span></label>
+            <label><input type="radio" name="retry" value="ok" /><span><b>Retry</b>Balances load</span></label>
           </div>
-          <p class="notes-android"><i>Android</i>Status layout, failed state: setTextViewText() for the bold line and action, setImageViewResource() for &#8635;, ProgressBar GONE. The bottom half has a PendingIntent.getBroadcast() (FLAG_IMMUTABLE, action ACTION_RETRY) to the AppWidgetProvider. In onReceive(): partiallyUpdateAppWidget() to hide &#8635;, show the ProgressBar and set &ldquo;Trying again&hellip;&rdquo;, then enqueue an expedited OneTimeWorkRequest. When it finishes, updateAppWidget() with the flipper or the failed state again. Time out after ~15s so the spinner never runs forever. Content description on the bottom half: &ldquo;Try again to load Flex Card balances&rdquo;.</p>
+          <p class="notes-android"><i>Android</i>Unable to load layout: title TextView (2 lines), warning ImageView in the same circle as the wallet icon, help TextView, and Retry as a LinearLayout (pill shape drawable, fill/brandweaker; &#8635; ImageView + &ldquo;Retry&rdquo; TextView, with a 16dp ProgressBar GONE). Retry has its own PendingIntent.getBroadcast() (FLAG_IMMUTABLE, action ACTION_RETRY) to the AppWidgetProvider; the tile root opens Care hub &rsaquo; Flex card. In onReceive(): partiallyUpdateAppWidget() to swap &#8635; for the ProgressBar and set &ldquo;Retrying&hellip;&rdquo;, then enqueue an expedited OneTimeWorkRequest. When it finishes, updateAppWidget() with the flipper or this layout again. Time out after ~15s so the spinner never runs forever. Content description on Retry: &ldquo;Retry loading Flex Card balances&rdquo;.</p>
         </div>
         <div class="balance-points" data-for="empty">
           <ul class="widget-points">
@@ -284,10 +301,17 @@
         <div class="balance-points" data-for="second">
           <ul class="widget-points">
             <li>The last good balances show straight away from the cache, on the first purse, while a refresh runs quietly in the background.</li>
-            <li>If the refresh fails, keep showing the cached balances exactly as they are, while they&rsquo;re less than 24 hours old. Nothing on the widget says the refresh failed. After 24 hours it&rsquo;s treated as <b>Not loading</b>.</li>
-            <li>In the app, each purse card on Flex card has a caret and opens its purse page (balance, how you get it, where to use it, Benefits Pro).</li>
+            <li>Refresh succeeds &rarr; the balances update in place. Refresh fails &rarr; <b>Out of date</b> while the cache is less than 24 hours old, <b>Not loading</b> after that.</li>
           </ul>
-          <p class="notes-android"><i>Android</i>Bind the cached purses first, then refresh. On a failed refresh, keep the cached purses if now &minus; fetchedAt &lt; 24h; otherwise switch to the link layout.</p>
+          <p class="notes-android"><i>Android</i>Bind the cached purses first, then refresh. Keep the fetch time with the cache so the widget can tell fresh, out of date (&lt; 24h) and too old (&ge; 24h) apart.</p>
+        </div>
+        <div class="balance-points" data-for="stale">
+          <ul class="widget-points">
+            <li>The last refresh failed but the cached balances are less than 24 hours old: keep showing them, with a small clock beside each amount.</li>
+            <li>The clock is the only change, so it stays quiet. On its own it can be ambiguous, so its content description spells it out, and Care hub &rsaquo; Flex card shows &ldquo;As of &hellip;&rdquo; with Try again.</li>
+            <li>The next successful refresh removes the clock. Past 24 hours the tile goes to <b>Not loading</b>.</li>
+          </ul>
+          <p class="notes-android"><i>Android</i>The clock is an ImageView in the flipper&rsquo;s item layout, right after the amount TextView, visibility GONE by default. The RemoteViewsFactory sets it VISIBLE for every item when the data is stale; call notifyAppWidgetViewDataChanged() when that flag changes. Content description: &ldquo;Balance may be out of date&rdquo;.</p>
         </div>
       </div>
       </div>
@@ -485,6 +509,6 @@
   </main>
   <script src="fullscreen-guide.js?v=3"></script>
   <script src="mobile-view-share.js?v=3"></script>
-  <script src="app.js?v=135"></script>
+  <script src="app.js?v=137"></script>
 </body>
 </html>

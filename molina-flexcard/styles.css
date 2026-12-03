@@ -1549,48 +1549,61 @@ html.full .toast { bottom: calc(48px + var(--home-lift)); }
 .dl-end:not(:disabled):active { filter: brightness(0.9); }
 .dl-end:disabled { cursor: default; }
 
-/* ---------- Widget 1 states ----------
-   Loading (first launch), Couldn't load (+ retrying) and No balances swap the flipper for the status
-   tile: same 112px tile, same spots as a purse. Label top left, wallet icon top right, bold line,
-   bottom-left line, bottom-right control. Second launch (cached) looks like a loaded launch. */
+/* ---------- Widget 1 states (from the state sketches) ----------
+   Loading, Unable to load (+ retrying) and No balances swap the flipper for the status tile, same 112px.
+   Out of date keeps the flipper and adds a clock beside each amount. */
 #flexStatusTile { display: none; }
 .phone[data-answer="pager"]:is([data-balance="loading"], [data-balance="failed"], [data-balance="retrying"], [data-balance="empty"]) #flexTile { display: none; }
 .phone[data-answer="pager"]:is([data-balance="loading"], [data-balance="failed"], [data-balance="retrying"], [data-balance="empty"]) #flexStatusTile { display: block; }
 
 .tile--status { position: relative; height: 112px; padding: 0; }
-.tile--status .v4-label { padding-right: 32px; }
-.status-body { position: absolute; left: 11px; right: 11px; top: 11px; display: flex; flex-direction: column; pointer-events: none; }
-/* Bold line sits where the amount does on a purse */
-.status-headline { font-size: 16px; line-height: 28px; font-weight: 600; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Top half → Care hub › Flex card (same as a purse's top half) */
-.widget .status-open { position: absolute; left: 0; right: 0; top: 0; height: 50%; z-index: 4; border-radius: 15px 15px 0 0; background: none; }
-/* Bottom half = the action: Try again (broadcast → refresh) or See how to earn (→ Care hub) */
-.widget .status-action {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 50%; z-index: 4;
-  display: flex; align-items: flex-end; justify-content: space-between;
-  padding: 0 5px 7px 11px; border-radius: 0 0 15px 15px; background: none; text-align: left;
+.tile.tile--status:active { background: var(--fill-brandveryweak); } /* each target shows its own press */
+.status-loading, .status-error, .status-empty, .widget .status-retry-btn { display: none; }
+.tile--status[data-state="loading"] .status-loading,
+.tile--status:is([data-state="failed"], [data-state="retrying"]) .status-error,
+.tile--status[data-state="empty"] .status-empty { display: flex; }
+.widget .tile--status:is([data-state="failed"], [data-state="retrying"]) .status-retry-btn { display: flex; }
+
+/* Whole tile → Care hub › Flex card (Retry sits above it) */
+.widget .status-open { position: absolute; inset: 0; z-index: 4; border-radius: 15px; background: none; }
+.widget .status-open:active { transform: none; background: var(--fill-brandweaker); }
+
+/* Loading: spinner over "Loading…", centred in the tile */
+.status-loading { position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 8px; pointer-events: none; }
+.status-loading-text { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--text-weak); }
+
+/* Unable to load: 12 + 40 title + 18 help + 4 + 28 Retry + 12 = 112 */
+.status-error { position: absolute; inset: 0; flex-direction: column; padding: 11px; pointer-events: none; }
+.status-title { display: flex; flex-direction: column; padding-right: 32px; font-size: 16px; line-height: 20px; font-weight: 600; color: var(--text-weak); }
+.status-help { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--text-weak); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.widget .status-retry-btn {
+  position: absolute; left: 11px; right: 11px; bottom: 11px; height: 28px; z-index: 5;
+  align-items: center; justify-content: center; gap: 4px; border-radius: 14px;
+  background: var(--fill-brandweaker); color: var(--text-brand); font-size: 14px; line-height: 20px; font-weight: 600;
 }
-.widget .status-action:active { transform: none; }
-.status-action-text { padding-bottom: 4px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-weaker); white-space: nowrap; }
-.status-action-icon { position: relative; width: 28px; height: 28px; border-radius: 16px; display: flex; align-items: center; justify-content: center; transition: background-color 0.15s; }
-.status-action-icon > * { display: none; }
-/* Actions read as actions: brand colour, like the in-app text buttons */
-.tile--status:is([data-state="failed"], [data-state="empty"]) .status-action-text { color: var(--text-brand); }
-.tile--status[data-state="failed"] .status-retry { display: block; }
-.tile--status:is([data-state="loading"], [data-state="retrying"]) .status-spinner { display: block; }
-.tile--status[data-state="failed"] .status-action:active .status-action-icon { background: rgba(71, 84, 235, 0.18); }
-.tile--status[data-state="failed"] .status-action:active,
-.tile--status[data-state="empty"] .status-open:active,
-.tile--status[data-state="empty"] .status-action:active { background: var(--fill-brandweaker); }
-/* Empty: nothing to retry, so the whole tile is one target (Care hub › Flex card) */
-.tile--status[data-state="empty"] .status-open { height: 100%; border-radius: 15px; }
-.tile--status[data-state="empty"] .status-action { z-index: 5; height: 40px; }
-/* Loading: no bold line yet (nothing to show), just "Loading…" and the spinner */
-.tile--status[data-state="loading"] .status-headline { visibility: hidden; }
-/* Indeterminate ProgressBar, 16dp, brand tint */
-.status-spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(71, 84, 235, 0.2); border-top-color: var(--text-brand); animation: status-spin 0.9s linear infinite; }
+.widget .status-retry-btn:active { transform: none; background: rgba(71, 84, 235, 0.18); }
+.widget .status-retry-btn:disabled { cursor: default; }
+.status-retry-ico { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; }
+.status-retry-ico > * { display: none; }
+.tile--status[data-state="failed"] .status-retry-ico img { display: block; }
+.tile--status[data-state="retrying"] .status-retry-ico .status-spinner { display: block; width: 14px; height: 14px; }
+
+/* No balances: label, "None yet" where the amount goes, "See how to earn" bottom left */
+.status-empty { position: absolute; inset: 0; flex-direction: column; padding: 11px; pointer-events: none; }
+.status-empty .v4-label { padding-right: 32px; }
+.status-headline { font-size: 16px; line-height: 28px; font-weight: 600; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status-link { margin-top: auto; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-brand); white-space: nowrap; }
+
+/* Indeterminate ProgressBar, brand tint (16dp in Retry, 24dp for Loading) */
+.status-spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(71, 84, 235, 0.2); border-top-color: var(--text-brand); animation: status-spin 0.9s linear infinite; box-sizing: border-box; }
+.status-spinner--lg { width: 24px; height: 24px; border-width: 3px; }
 @keyframes status-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .status-spinner { animation-duration: 2.4s; } }
+
+/* Out of date (refresh failed, cache < 24h): a clock beside each amount. Same for every purse, since
+   they all come from the same fetch. */
+.v4-stale { display: none; margin-left: 6px; vertical-align: -2px; }
+.phone[data-balance="stale"] .v4-stale { display: inline-block; }
 
 .balance-states { margin-top: 18px; }
 .balance-states-title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: #0c0f41; }
@@ -1601,8 +1614,6 @@ html.full .toast { bottom: calc(48px + var(--home-lift)); }
 .balance-states:has(input[name="balance"][value="loading"]:checked) .balance-points[data-for="loading"],
 .balance-states:has(input[name="balance"][value="failed"]:checked) .balance-points[data-for="failed"],
 .balance-states:has(input[name="balance"][value="empty"]:checked) .balance-points[data-for="empty"],
-.balance-states:has(input[name="balance"][value="second"]:checked) .balance-points[data-for="second"] { display: block; }
-.widget .status-open:active { transform: none; }
-/* The parent tile doesn't tint as a whole; each half shows its own press */
-.tile.tile--status:active { background: var(--fill-brandveryweak); }
+.balance-states:has(input[name="balance"][value="second"]:checked) .balance-points[data-for="second"],
+.balance-states:has(input[name="balance"][value="stale"]:checked) .balance-points[data-for="stale"] { display: block; }
 .retry-switch { margin-top: 8px; }
