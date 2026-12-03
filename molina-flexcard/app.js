@@ -852,7 +852,7 @@ function stopAuto() { clearInterval(autoTimer); autoTimer = null; }
 function startAuto() {
   stopAuto();
   if (!phone.hasAttribute("data-auto") || used || phone.dataset.answer !== "pager") return;
-  if (phone.dataset.balance === "failed" || phone.dataset.balance === "empty") return; // link tile showing
+  if (showsLinkTile(phone.dataset.balance)) return; // link tile showing
   const ms = flexTile.dataset.mode === "stack" ? 8000 : 5000;
   autoTimer = setInterval(() => {
     if (phone.classList.contains("app-open") || phone.classList.contains("dialer-open") || drag) return;
@@ -981,26 +981,50 @@ nameInputs.forEach((r) => r.addEventListener("change", () => {
 const flexLinkTile = document.getElementById("flexLinkTile");
 flexLinkTile.addEventListener("click", () => openApp("flex", flexLinkTile, { source: "widget" }));
 
-/* Balance data states (Widget 1). "failed" (no cache / cache > 24h) and "empty" (no purses) show the
-   Widget 2 link tile instead of the flipper; "cached" (refresh failed, cache < 24h) looks like "ok". */
+/* Widget 1 states.
+   launch: nothing cached, so the link tile shows ("loading") until the first fetch returns, then the flipper.
+   failed (not loading: no cache / cache > 24h) and empty (no purses): the link tile instead of the flipper.
+   second: cached balances show straight away; a failed refresh keeps them while they're < 24h old. */
 const balanceInputs = [...document.querySelectorAll('input[name="balance"]')];
-const showsLinkTile = (state) => state === "failed" || state === "empty";
-function setBalance(state) {
-  balanceInputs.forEach((r) => (r.checked = r.value === state));
+const showsLinkTile = (state) => state === "failed" || state === "empty" || state === "loading";
+const LAUNCH_FETCH_MS = 1600;
+let launchTimer = null;
+// A fresh widget (re)bind starts on the first purse, with auto-advance back on
+function resetPurses() {
+  page = 0;
+  step = 0;
+  used = false;
+  buildCards(widgetPurses(document.querySelector('input[name="names"]:checked').value), { look: flexTile.dataset.look || "" });
+  setMode(flexTile.dataset.mode);
+}
+function applyBalance(state) {
   phone.dataset.balance = state;
   if (showsLinkTile(state)) stopAuto(); else startAuto();
+}
+function setBalance(state, { animate = true } = {}) {
+  clearTimeout(launchTimer);
+  balanceInputs.forEach((r) => (r.checked = r.value === state));
+  if (state === "launch" || state === "second") resetPurses();
+  if (state === "launch" && animate) {
+    applyBalance("loading");
+    launchTimer = setTimeout(() => applyBalance("launch"), LAUNCH_FETCH_MS);
+  } else applyBalance(state);
 }
 balanceInputs.forEach((r) => r.addEventListener("change", () => {
   if (phone.dataset.answer !== "pager") setAnswer("pager");
   setBalance(r.value);
   backToWidget();
 }));
-
+document.getElementById("replayLaunch").addEventListener("click", () => {
+  if (phone.dataset.answer !== "pager") setAnswer("pager");
+  setBalance("launch");
+  backToWidget();
+});
 
 setMode("flipper");
 applyHints();
 setAnswer(widgetInputs.find((r) => r.checked).value === "1" ? "pager" : w2Version);
-setBalance(balanceInputs.find((r) => r.checked)?.value || "ok");
+setBalance(balanceInputs.find((r) => r.checked)?.value || "launch", { animate: false });
 
 /* Android engineering notes: hidden by default; the toggle shows them (remembered on this device) */
 const androidToggle = document.getElementById("androidToggle");

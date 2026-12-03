@@ -1496,22 +1496,19 @@ html.full .toast { bottom: calc(48px + var(--home-lift)); }
 .dl-end:not(:disabled):active { filter: brightness(0.9); }
 .dl-end:disabled { cursor: default; }
 
-/* ---------- Balance data states (Widget 1) ----------
-   Failed (no cache / > 24h old) and Empty swap the flippable tile for the Widget 2 link tile.
-   Refresh failed with a fresh cache looks exactly like Loaded. */
-.phone[data-answer="pager"][data-balance="failed"] #flexTile,
-.phone[data-answer="pager"][data-balance="empty"] #flexTile { display: none; }
-.phone[data-answer="pager"][data-balance="failed"] #flexLinkTile,
-.phone[data-answer="pager"][data-balance="empty"] #flexLinkTile { display: flex; }
+/* ---------- Widget 1 states ----------
+   Launch (while the first fetch runs), Not loading and No balances swap the flippable tile for the
+   Widget 2 link tile. Second launch (cached balances) looks like Launch once loaded. */
+.phone[data-answer="pager"]:is([data-balance="loading"], [data-balance="failed"], [data-balance="empty"]) #flexTile { display: none; }
 /* Same 112px row as the flipper, so the widget doesn't change height when it falls back */
-.phone[data-answer="pager"][data-balance="failed"] #flexLinkTile,
-.phone[data-answer="pager"][data-balance="empty"] #flexLinkTile { height: 112px; }
+.phone[data-answer="pager"]:is([data-balance="loading"], [data-balance="failed"], [data-balance="empty"]) #flexLinkTile { display: flex; height: 112px; }
 
-.balance-states { margin-top: 20px; }
+.balance-states { margin-top: 18px; }
 .balance-states-title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: #0c0f41; }
 .balance-switch { margin-top: 10px; }
-.balance-points { display: none; }
-.balance-states:has(input[name="balance"][value="ok"]:checked) .balance-points[data-for="ok"],
-.balance-states:has(input[name="balance"][value="cached"]:checked) .balance-points[data-for="cached"],
+.balance-points { display: none; margin-top: 4px; }
+.balance-replay { margin-top: 8px; }
+.balance-states:has(input[name="balance"][value="launch"]:checked) .balance-points[data-for="launch"],
 .balance-states:has(input[name="balance"][value="failed"]:checked) .balance-points[data-for="failed"],
-.balance-states:has(input[name="balance"][value="empty"]:checked) .balance-points[data-for="empty"] { display: block; }
+.balance-states:has(input[name="balance"][value="empty"]:checked) .balance-points[data-for="empty"],
+.balance-states:has(input[name="balance"][value="second"]:checked) .balance-points[data-for="second"] { display: block; }

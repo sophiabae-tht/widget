@@ -18,7 +18,7 @@
   <title>Widget prototype · v2/link</title>
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=126" />
+  <link rel="stylesheet" href="styles.css?v=127" />
 </head>
 <body>
   <main class="stage">
@@ -211,6 +211,48 @@
         <label><input type="radio" name="widget" value="1" checked /><span><b>Widget 1</b>Flippable</span></label>
         <label><input type="radio" name="widget" value="2" /><span><b>Widget 2</b>Static, tap-only</span></label>
       </div>
+
+      <!-- Widget 1 states (answer to Max's question). When the widget can't trust the numbers it
+           shows the Widget 2 link tile. Never $0.00 / "—" / an error on the widget. -->
+      <div class="balance-states w1-only">
+        <h3 class="balance-states-title">States</h3>
+        <div class="widget-switch balance-switch" id="balanceSwitch" role="radiogroup" aria-label="Widget state">
+          <label><input type="radio" name="balance" value="launch" checked /><span><b>Launch</b>First time on the home screen</span></label>
+          <label><input type="radio" name="balance" value="failed" /><span><b>Not loading</b>No cache, or &gt; 24h old</span></label>
+          <label><input type="radio" name="balance" value="empty" /><span><b>No balances</b>API returned no purses</span></label>
+          <label><input type="radio" name="balance" value="second" /><span><b>Second launch</b>Last balances cached</span></label>
+        </div>
+        <div class="balance-points" data-for="launch">
+          <ul class="widget-points">
+            <li>Nothing is cached yet, so the tile starts as the link tile, &ldquo;View your Flex Card balance&rdquo;, while the first fetch runs.</li>
+            <li>When balances arrive, the tile switches to the flippable tile on the first purse. No spinner, skeleton or &ldquo;Loading&hellip;&rdquo; on the widget.</li>
+            <li>No &ldquo;as of&rdquo; on the widget; Care hub &rsaquo; Flex card shows &ldquo;As of &hellip;&rdquo;. A purse that really is $0 still shows <b>$0.00</b>.</li>
+          </ul>
+          <button class="reset balance-replay" id="replayLaunch" type="button">Replay launch</button>
+          <p class="notes-android"><i>Android</i>android:initialLayout is the link tile layout. onUpdate() starts the fetch; on success, updateAppWidget() with the flipper layout and cache the response with its fetch time.</p>
+        </div>
+        <div class="balance-points" data-for="failed">
+          <ul class="widget-points">
+            <li>Network or API error with nothing cached, or the cache is more than 24 hours old (cut-off to confirm with Nicole): the tile stays, or becomes, the link tile, &ldquo;View your Flex Card balance&rdquo;.</li>
+            <li>No error copy and no retry on the widget. A tap opens Care hub &rsaquo; Flex card, which owns the error and Try again.</li>
+            <li>Next successful refresh switches back to the flippable tile.</li>
+          </ul>
+          <p class="notes-android"><i>Android</i>Two layouts for the tile slot: the flipper and the static link tile (TextView + ImageView, same PendingIntent to Care hub &rsaquo; Flex card). updateAppWidget() with whichever applies after each refresh.</p>
+        </div>
+        <div class="balance-points" data-for="empty">
+          <ul class="widget-points">
+            <li>The API answered but returned no purses: same link tile, &ldquo;View your Flex Card balance&rdquo;.</li>
+            <li>Never $0.00 or &ldquo;&mdash;&rdquo;: on a home screen that reads as &ldquo;you have no money&rdquo;. Care hub &rsaquo; Flex card explains how to earn rewards.</li>
+          </ul>
+        </div>
+        <div class="balance-points" data-for="second">
+          <ul class="widget-points">
+            <li>The last good balances show straight away from the cache, on the first purse, while a refresh runs quietly in the background.</li>
+            <li>If the refresh fails, keep showing the cached balances exactly as they are, while they&rsquo;re less than 24 hours old. Nothing on the widget says the refresh failed. After 24 hours it&rsquo;s treated as <b>Not loading</b>.</li>
+          </ul>
+          <p class="notes-android"><i>Android</i>Bind the cached purses first, then refresh. On a failed refresh, keep the cached purses if now &minus; fetchedAt &lt; 24h; otherwise switch to the link layout.</p>
+        </div>
+      </div>
       </div>
 
       <section class="widget-section w1-only" aria-labelledby="w1Title">
@@ -236,44 +278,6 @@
           <p class="notes-android"><i>Android</i>&lt;AdapterViewFlipper&gt; fed by a RemoteViewsService, one item per purse, horizontal slide: inAnimation and outAnimation are objectAnimator XMLs on translationX (in from the right, out to the left), set on the flipper in the widget layout. The fades by the icon and the &rsaquo; are ImageViews with radial gradient shape drawables (tile colour → transparent), placed outside the flipper, under the icon and the &rsaquo;. The flip control is a view outside the flipper: tap → broadcast → partiallyUpdateAppWidget() with showNext(). Everything else on the tile shares one setOnClickPendingIntent → Care hub › Flex card. Two views stacked in the tile: the top half carries the Care hub PendingIntent, the bottom half a fill-in intent → showNext(). "1 of 4" is a static TextView outside the flipper, updated with setTextViewText() in the same partiallyUpdateAppWidget() call as showNext(). The wallet icon is a static ImageView outside the flipper and never changes.</p>
         </div>
 
-        <!-- Balance data states (answer to Max's question): when the widget can't trust the
-             numbers it falls back to the Widget 2 link tile. Never $0.00 / "—" / an error on the widget. -->
-        <div class="balance-states">
-          <h3 class="balance-states-title">When balances can&rsquo;t be shown</h3>
-          <div class="widget-switch balance-switch" id="balanceSwitch" role="radiogroup" aria-label="Balance data">
-            <label><input type="radio" name="balance" value="ok" checked /><span><b>Loaded</b>Fresh balances</span></label>
-            <label><input type="radio" name="balance" value="cached" /><span><b>Refresh failed</b>Cache &lt; 24h old</span></label>
-            <label><input type="radio" name="balance" value="failed" /><span><b>Failed</b>No cache, or &gt; 24h old</span></label>
-            <label><input type="radio" name="balance" value="empty" /><span><b>Empty</b>API returned no purses</span></label>
-          </div>
-          <div class="balance-points" data-for="ok">
-            <ul class="widget-points">
-              <li>Balances load and show as above. No &ldquo;as of&rdquo; on the widget; Care hub &rsaquo; Flex card shows &ldquo;As of &hellip;&rdquo;.</li>
-              <li>A purse that really is $0 still shows <b>$0.00</b>. That&rsquo;s real data, not a missing value.</li>
-            </ul>
-          </div>
-          <div class="balance-points" data-for="cached">
-            <ul class="widget-points">
-              <li>Keep showing the last good result, exactly as before. Nothing on the widget says the refresh failed.</li>
-              <li>Only while that result is less than 24 hours old (cut-off to confirm with Nicole). After that it&rsquo;s treated as <b>Failed</b>.</li>
-            </ul>
-            <p class="notes-android"><i>Android</i>Cache the last successful response with its fetch time. On a failed refresh, re-bind the cached purses if now &minus; fetchedAt &lt; 24h; otherwise switch to the link layout.</p>
-          </div>
-          <div class="balance-points" data-for="failed">
-            <ul class="widget-points">
-              <li>Network or API error with nothing cached, or the cache is more than 24 hours old: the tile becomes the Widget 2 link tile, &ldquo;View your Flex Card balance&rdquo;.</li>
-              <li>No error copy and no retry on the widget. A tap opens Care hub &rsaquo; Flex card, which owns the error and Try again.</li>
-              <li>Next successful refresh switches back to the flippable tile.</li>
-            </ul>
-            <p class="notes-android"><i>Android</i>Two layouts for the tile slot: the flipper and the static link tile (TextView + ImageView, same PendingIntent to Care hub &rsaquo; Flex card). updateAppWidget() with whichever applies after each refresh.</p>
-          </div>
-          <div class="balance-points" data-for="empty">
-            <ul class="widget-points">
-              <li>The API answered but returned no purses: same link tile, &ldquo;View your Flex Card balance&rdquo;.</li>
-              <li>Never $0.00 or &ldquo;&mdash;&rdquo;: on a home screen that reads as &ldquo;you have no money&rdquo;. Care hub &rsaquo; Flex card explains how to earn rewards.</li>
-            </ul>
-          </div>
-        </div>
         <!-- Earlier Widget 1 iterations (labels, StackView, other animations and next controls).
              Kept wired up so the defaults still apply; browse them at archive/. -->
         <div class="archived-controls" hidden>
@@ -444,6 +448,6 @@
   </main>
   <script src="fullscreen-guide.js?v=3"></script>
   <script src="mobile-view-share.js?v=3"></script>
-  <script src="app.js?v=132"></script>
+  <script src="app.js?v=133"></script>
 </body>
 </html>
