@@ -1549,9 +1549,9 @@ html.full .toast { bottom: calc(48px + var(--home-lift)); }
 .dl-end:not(:disabled):active { filter: brightness(0.9); }
 .dl-end:disabled { cursor: default; }
 
-/* ---------- Widget 1 states (from the state sketches) ----------
+/* ---------- Widget 1 states (Figma onWidget 3003:22815) ----------
    Loading, Unable to load (+ retrying) and No balances swap the flipper for the status tile, same 112px.
-   Out of date keeps the flipper and adds a clock beside each amount. */
+   Out of date keeps the flipper and adds a history icon beside each amount. */
 #flexStatusTile { display: none; }
 .phone[data-answer="pager"]:is([data-balance="loading"], [data-balance="failed"], [data-balance="retrying"], [data-balance="empty"]) #flexTile { display: none; }
 .phone[data-answer="pager"]:is([data-balance="loading"], [data-balance="failed"], [data-balance="retrying"], [data-balance="empty"]) #flexStatusTile { display: block; }
@@ -1568,29 +1568,31 @@ html.full .toast { bottom: calc(48px + var(--home-lift)); }
 .widget .status-open { position: absolute; inset: 0; z-index: 4; border-radius: 15px; background: none; }
 .widget .status-open:active { transform: none; background: var(--fill-brandweaker); }
 
-/* Loading: spinner over "Loading…", centred in the tile */
-.status-loading { position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 8px; pointer-events: none; }
-.status-loading-text { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--text-weak); }
+/* Figma onWidget (3003:22815): every state keeps the loaded tile's frame. Header = "Flex Card
+   balances" (16/20 Semibold, text/weak) + wallet icon, then a 28px status line at 52px and a 20px line
+   at 80px (Figma y from the 140×112 frame; 1px less here because the tile's border sits inside it). */
+.status-head { position: absolute; top: 11px; left: 11px; right: 11px; pointer-events: none; }
+.status-head .v4-label { padding-right: 32px; }
+.status-head .v4-icon { top: 0; right: 0; }
+.status-loading, .status-error, .status-empty { position: absolute; left: 11px; right: 11px; top: 51px; flex-direction: column; align-items: flex-start; pointer-events: none; }
+.status-title { font-size: 16px; line-height: 28px; font-weight: 600; color: var(--text-strong); white-space: nowrap; }
+.status-action { display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-brand); white-space: nowrap; }
+.status-action img { display: block; }
+/* How to earn ›: the caret sits in the tile's bottom-right corner, where the loaded tile's › is */
+.status-action--caret { align-self: stretch; justify-content: space-between; } /* › 12px from the right edge, as in Figma */
 
-/* Unable to load: centred like Loading (icon, title, ↻ Retry); the whole tile retries */
-.status-error { position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 4px; pointer-events: none; }
-.status-error-ico { display: block; margin-bottom: 2px; }
-.status-error-title { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--text-weak); }
-.status-error-retry { display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-brand); }
-.status-error-retry img { display: block; }
+/* Loading (loadingV2): 16px spinner + "Loading…" (16/28, text/weak), 12px lower than the status line */
+.status-loading { top: 63px; flex-direction: row; align-items: center; gap: 8px; }
+.status-loading-text { font-size: 16px; line-height: 28px; font-weight: 600; color: var(--text-weak); }
 
-/* No balances: "Earn Flex Card rewards" + gift icon, laid out exactly like the Call tile */
-.status-empty { position: absolute; inset: 0; flex-direction: column; padding: 11px 43px 11px 11px; pointer-events: none; }
-
-/* Indeterminate ProgressBar, brand tint, 24dp */
+/* Indeterminate ProgressBar, brand tint, 16dp */
 .status-spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(71, 84, 235, 0.2); border-top-color: var(--text-brand); animation: status-spin 0.9s linear infinite; box-sizing: border-box; }
-.status-spinner--lg { width: 24px; height: 24px; border-width: 3px; }
 @keyframes status-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .status-spinner { animation-duration: 2.4s; } }
 
-/* Out of date (refresh failed, cache < 24h): a clock beside each amount. Same for every purse, since
-   they all come from the same fetch. */
-.v4-stale { display: none; margin-left: 6px; vertical-align: -2px; }
+/* Out of date (refresh failed, cache < 24h): a history icon (ClockCounterClockwise, icon/weaker) 4px after
+   each amount (Figma outOfDateV2-historyIcon). Same for every purse, since they all come from the same fetch. */
+.v4-stale { display: none; margin-left: 4px; vertical-align: -2px; }
 .phone[data-balance="stale"] .v4-stale { display: inline-block; }
 
 .balance-states { margin-top: 18px; }

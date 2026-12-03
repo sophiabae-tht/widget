@@ -81,32 +81,35 @@
                 <span class="tile-icon"><img src="assets/icon-cardholder.svg" width="16" height="16" alt="" /></span>
               </button>
 
-              <!-- Widget 1 status tile (loading / unable to load / no purses), from the state sketches.
+              <!-- Widget 1 status tile (loading / unable to load / no purses), Figma onWidget 3003:22815.
+                   Same frame as the loaded tile: "Flex Card balances" + wallet icon on top, then a
+                   28px status line and a 20px line, so a state change swaps only the bottom half.
                    One RemoteViews layout per state; each fills the same 112px tile. -->
               <div class="tile tile--status" id="flexStatusTile" role="group" aria-label="Flex Card balances">
                 <!-- One tap target for the whole tile: retries on Unable to load, otherwise opens Care hub › Flex card -->
                 <button class="status-open" id="statusOpen" type="button" aria-label="Open Flex card in Care hub"></button>
 
-                <!-- Loading: spinner + "Loading…", centred -->
+                <span class="status-head" aria-hidden="true">
+                  <span class="v4-label"><span>Flex Card</span><span>balances</span></span>
+                  <span class="v4-icon tile-icon"><img src="assets/icon-cardholder.svg" width="16" height="16" alt="" draggable="false" /></span>
+                </span>
+
+                <!-- Loading (widgetFlexCardTileState loadingV2): 16px spinner + "Loading…" -->
                 <span class="status-loading" aria-live="polite">
-                  <span class="status-spinner status-spinner--lg" aria-hidden="true"></span>
+                  <span class="status-spinner" aria-hidden="true"></span>
                   <span class="status-loading-text">Loading&hellip;</span>
                 </span>
 
-                <!-- Unable to load: centred like Loading, so a failed fetch changes in place.
-                     The whole tile retries. -->
+                <!-- Unable to load (unableToLoadV3): the whole tile retries -->
                 <span class="status-error">
-                  <img class="status-error-ico" src="assets/v4/icon-warning-circle-16.svg" width="24" height="24" alt="" draggable="false" />
-                  <span class="status-error-title">Unable to load</span>
-                  <span class="status-error-retry"><img src="assets/v4/icon-arrow-clockwise-16.svg" width="16" height="16" alt="" draggable="false" />Retry</span>
+                  <span class="status-title">Unable to load</span>
+                  <span class="status-action"><img src="assets/v4/icon-arrow-clockwise-16.svg" width="16" height="16" alt="" draggable="false" />Retry</span>
                 </span>
 
-                <!-- No purses: an invitation, built like the Call tile (3 lines + icon in the tinted circle) -->
+                <!-- No purses: "No rewards yet" + How to earn › -->
                 <span class="status-empty">
-                  <span class="v4-icon tile-icon" aria-hidden="true"><img src="assets/v4/icon-gift-16.svg" width="16" height="16" alt="" draggable="false" /></span>
-                  <span class="tile-line">Earn</span>
-                  <span class="tile-line">Flex Card</span>
-                  <span class="tile-line">rewards</span>
+                  <span class="status-title">No rewards yet</span>
+                  <span class="status-action status-action--caret">How to earn<img src="assets/v4/icon-caret-right-brand-16.svg" width="16" height="16" alt="" draggable="false" /></span>
                 </span>
               </div>
 
@@ -265,16 +268,16 @@
         <div class="balance-points" data-for="loading">
           <ul class="widget-points">
             <li>Only when there&rsquo;s nothing to show yet: the widget was just added (or the app&rsquo;s data was cleared) and the first fetch is running.</li>
-            <li>A spinner with <b>Loading&hellip;</b> under it, centred in the tile. No label, no icon, no skeleton bars or shimmer (a widget can&rsquo;t draw them).</li>
+            <li>Same frame as the loaded tile: <b>Flex Card balances</b> and the wallet icon on top, then a small spinner beside <b>Loading&hellip;</b> where the amount goes. No skeleton bars or shimmer (a widget can&rsquo;t animate them).</li>
             <li>Later refreshes never show this: the widget keeps the balances it has while it refreshes (see <b>Second launch</b>).</li>
             <li>Tapping the tile opens Care hub &rsaquo; Flex card. Balances arrive &rarr; the flippable tile. The fetch fails &rarr; <b>Not loading</b>.</li>
           </ul>
-          <p class="notes-android"><i>Android</i>Loading layout = android:initialLayout, so the launcher draws it before onUpdate() runs: a vertical LinearLayout, gravity center, with a ProgressBar (indeterminate, 24dp, android:indeterminateTint brand) over a TextView &ldquo;Loading&hellip;&rdquo;. Tile root opens Care hub &rsaquo; Flex card. Content description: &ldquo;Loading Flex Card balances&rdquo;. If the fetch takes more than ~15s, switch to the Unable to load layout.</p>
+          <p class="notes-android"><i>Android</i>Loading layout = android:initialLayout, so the launcher draws it before onUpdate() runs: the loaded tile&rsquo;s header (TextView &ldquo;Flex Card balances&rdquo; + wallet ImageView), then a horizontal LinearLayout with a ProgressBar (indeterminate, 16dp, android:indeterminateTint brand) and a TextView &ldquo;Loading&hellip;&rdquo; (8dp gap). Tile root opens Care hub &rsaquo; Flex card. Content description: &ldquo;Loading Flex Card balances&rdquo;. If the fetch takes more than ~15s, switch to the Unable to load layout.</p>
         </div>
         <div class="balance-points" data-for="failed">
           <ul class="widget-points">
             <li>Network or API error with nothing cached, or the cache is more than 24 hours old (cut-off to confirm with Nicole).</li>
-            <li>Centred, like <b>Loading</b>: a warning icon, <b>Unable to load</b>, and <b>&#8635; Retry</b> in brand colour. A failed first fetch changes in place, with no jump to a new layout. No red, no error codes, never $0.00 or &ldquo;&mdash;&rdquo;.</li>
+            <li>Same frame as the loaded tile: <b>Flex Card balances</b> and the wallet icon on top, <b>Unable to load</b> where the amount goes, and <b>&#8635; Retry</b> in brand colour where &ldquo;1 of 4&rdquo; goes. Only the bottom half changes from Loading. No red, no error codes, never $0.00 or &ldquo;&mdash;&rdquo;.</li>
             <li>The whole tile is Retry. Tapping it shows the Loading tile again (spinner and &ldquo;Loading&hellip;&rdquo;). Balances arrive &rarr; the flippable tile. Still failing &rarr; back to Unable to load.</li>
             <li>Care hub stays one tap away from the rest of the widget; Care hub &rsaquo; Flex card shows the same error with its own Try again.</li>
           </ul>
@@ -282,15 +285,15 @@
             <label><input type="radio" name="retry" value="fail" checked /><span><b>Retry</b>Still fails</span></label>
             <label><input type="radio" name="retry" value="ok" /><span><b>Retry</b>Balances load</span></label>
           </div>
-          <p class="notes-android"><i>Android</i>Unable to load layout: the same centred LinearLayout as Loading, with an ImageView (warning, 24dp), a TextView &ldquo;Unable to load&rdquo; and a horizontal LinearLayout (&#8635; ImageView + &ldquo;Retry&rdquo; TextView, brand tint). The tile root&rsquo;s setOnClickPendingIntent() is a PendingIntent.getBroadcast() (FLAG_IMMUTABLE, action ACTION_RETRY) to the AppWidgetProvider. In onReceive(): updateAppWidget() with the Loading layout, then enqueue an expedited OneTimeWorkRequest. When it finishes, updateAppWidget() with the flipper or the Unable to load layout again. Time out after ~15s so the spinner never runs forever. Content description on the tile: &ldquo;Unable to load Flex Card balances. Retry&rdquo;.</p>
+          <p class="notes-android"><i>Android</i>Unable to load layout: the same header as Loading, a TextView &ldquo;Unable to load&rdquo; (text/strong) and a horizontal LinearLayout (&#8635; ImageView + &ldquo;Retry&rdquo; TextView, brand tint). The tile root&rsquo;s setOnClickPendingIntent() is a PendingIntent.getBroadcast() (FLAG_IMMUTABLE, action ACTION_RETRY) to the AppWidgetProvider. In onReceive(): updateAppWidget() with the Loading layout, then enqueue an expedited OneTimeWorkRequest. When it finishes, updateAppWidget() with the flipper or the Unable to load layout again. Time out after ~15s so the spinner never runs forever. Content description on the tile: &ldquo;Unable to load Flex Card balances. Retry&rdquo;.</p>
         </div>
         <div class="balance-points" data-for="empty">
           <ul class="widget-points">
             <li>The API answered but returned no purses. Nothing failed, so it isn&rsquo;t shown as an error.</li>
-            <li>An invitation instead of an empty state: <b>Earn Flex Card rewards</b> with a gift icon, built exactly like the Call Member Services tile beside it. Never $0.00, &ldquo;&mdash;&rdquo; or &ldquo;None&rdquo;: on a home screen that reads as &ldquo;you have no money&rdquo;.</li>
+            <li>Same frame as the loaded tile: <b>Flex Card balances</b> and the wallet icon on top, <b>No rewards yet</b> where the amount goes, and <b>How to earn &rsaquo;</b> in brand colour underneath. Never $0.00, &ldquo;&mdash;&rdquo; or &ldquo;None&rdquo;: on a home screen that reads as &ldquo;you have no money&rdquo;.</li>
             <li>Tapping it opens Care hub &rsaquo; Flex card at how to earn rewards. The next refresh that returns purses switches to the flippable tile.</li>
           </ul>
-          <p class="notes-android"><i>Android</i>Same layout as the Call tile: a TextView (&ldquo;Earn Flex Card rewards&rdquo;, 3 lines) and an ImageView (gift) in the tinted circle. One setOnClickPendingIntent() on the tile root &rarr; Care hub &rsaquo; Flex card, deep-linked to how to earn. Content description: &ldquo;Earn Flex Card rewards&rdquo;.</p>
+          <p class="notes-android"><i>Android</i>The loaded tile&rsquo;s header, a TextView &ldquo;No rewards yet&rdquo; (text/strong) and a TextView &ldquo;How to earn&rdquo; (brand) with the caret ImageView in the corner. One setOnClickPendingIntent() on the tile root &rarr; Care hub &rsaquo; Flex card, deep-linked to how to earn. Content description: &ldquo;No Flex Card rewards yet. How to earn&rdquo;.</p>
         </div>
         <div class="balance-points" data-for="second">
           <ul class="widget-points">
@@ -301,11 +304,11 @@
         </div>
         <div class="balance-points" data-for="stale">
           <ul class="widget-points">
-            <li>The last refresh failed but the cached balances are less than 24 hours old: keep showing them, with a small clock beside each amount.</li>
-            <li>The clock is the only change, so it stays quiet. On its own it can be ambiguous, so its content description spells it out, and Care hub &rsaquo; Flex card shows &ldquo;As of &hellip;&rdquo; with Try again.</li>
-            <li>The next successful refresh removes the clock. Past 24 hours the tile goes to <b>Not loading</b>.</li>
+            <li>The last refresh failed but the cached balances are less than 24 hours old: keep showing them, with a small history icon beside each amount.</li>
+            <li>The icon is the only change, so it stays quiet. On its own it can be ambiguous, so its content description spells it out, and Care hub &rsaquo; Flex card shows &ldquo;As of &hellip;&rdquo; with Try again.</li>
+            <li>The next successful refresh removes the icon. Past 24 hours the tile goes to <b>Not loading</b>.</li>
           </ul>
-          <p class="notes-android"><i>Android</i>The clock is an ImageView in the flipper&rsquo;s item layout, right after the amount TextView, visibility GONE by default. The RemoteViewsFactory sets it VISIBLE for every item when the data is stale; call notifyAppWidgetViewDataChanged() when that flag changes. Content description: &ldquo;Balance may be out of date&rdquo;.</p>
+          <p class="notes-android"><i>Android</i>The history icon (ClockCounterClockwise, icon/weaker) is an ImageView in the flipper&rsquo;s item layout, right after the amount TextView, visibility GONE by default. The RemoteViewsFactory sets it VISIBLE for every item when the data is stale; call notifyAppWidgetViewDataChanged() when that flag changes. Content description: &ldquo;Balance may be out of date&rdquo;.</p>
         </div>
       </div>
       </div>

@@ -618,7 +618,7 @@ const v4Card = (look) => (p, i) => {
   <div class="pcard" data-i="${i}" aria-label="${i + 1} of ${N}">
     <div class="pcard-body v4-body">
       <span class="v4-label"><span>${l1}</span>${l2 ? `<span>${l2}</span>` : ""}</span>
-      <span class="v4-amount">${p.amount}<img class="v4-stale" src="assets/v4/icon-clock-16.svg" width="16" height="16" alt="" draggable="false" /></span>
+      <span class="v4-amount">${p.amount}<img class="v4-stale" src="assets/v4/icon-clock-counter-clockwise-16.svg" width="16" height="16" alt="" draggable="false" /></span>
       <span class="v4-count">${i + 1} of ${N}</span>
     </div>
   </div>`;
@@ -1058,14 +1058,15 @@ nameInputs.forEach((r) => r.addEventListener("change", () => {
 const flexLinkTile = document.getElementById("flexLinkTile");
 flexLinkTile.addEventListener("click", () => openApp("flex", flexLinkTile, { source: "widget" }));
 
-/* Widget 1 states (layouts from the state sketches).
+/* Widget 1 states (Figma onWidget 3003:22815). Every state keeps the loaded tile's frame:
+   "Flex Card balances" + wallet icon on top, the state in the bottom half.
    launch: nothing cached yet → Loading (spinner + "Loading…") until the first fetch returns, then the flipper.
    loading: holds that Loading tile.
-   failed (no cache / cache > 24h): centred "Unable to load" + ↻ Retry; the whole tile retries.
+   failed (no cache / cache > 24h): "Unable to load" + ↻ Retry; the whole tile retries.
    retrying: looks exactly like Loading, then balances or back to failed.
-   empty (API returned no purses): "Earn Flex Card rewards" + gift icon, like the Call tile.
+   empty (API returned no purses): "No rewards yet" + How to earn ›.
    second: cached balances show straight away and refresh quietly.
-   stale: refresh failed, cache < 24h → cached balances with a clock beside each amount. */
+   stale: refresh failed, cache < 24h → cached balances with a history icon beside each amount. */
 const balanceInputs = [...document.querySelectorAll('input[name="balance"]')];
 const retryInputs = [...document.querySelectorAll('input[name="retry"]')];
 const STATUS_STATES = ["loading", "failed", "retrying", "empty"];
@@ -1078,7 +1079,7 @@ const STATUS_LABEL = {
   loading: "Loading Flex Card balances",
   retrying: "Loading Flex Card balances",
   failed: "Unable to load Flex Card balances. Retry",
-  empty: "Earn Flex Card rewards",
+  empty: "No Flex Card rewards yet. How to earn",
 };
 function renderStatus(state) {
   if (!showsStatus(state)) return;
