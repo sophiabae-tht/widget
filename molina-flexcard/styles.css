@@ -1550,8 +1550,8 @@ html.full .toast { bottom: calc(48px + var(--home-lift)); }
 .dl-end:disabled { cursor: default; }
 
 /* ---------- Widget 1 states (Figma onWidget 3003:22815) ----------
-   Loading, Unable to load (+ retrying) and No balances swap the flipper for the status tile, same 112px.
-   Out of date keeps the flipper and adds a history icon beside each amount. */
+   Loading, Unable to load (+ retrying) and Empty swap the flipper for the status tile, same 112px.
+   Stale keeps the flipper and adds a history icon beside each amount. */
 #flexStatusTile { display: none; }
 .phone[data-answer="pager"]:is([data-balance="loading"], [data-balance="failed"], [data-balance="retrying"], [data-balance="empty"]) #flexTile { display: none; }
 .phone[data-answer="pager"]:is([data-balance="loading"], [data-balance="failed"], [data-balance="retrying"], [data-balance="empty"]) #flexStatusTile { display: block; }
@@ -1590,7 +1590,7 @@ html.full .toast { bottom: calc(48px + var(--home-lift)); }
 @keyframes status-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .status-spinner { animation-duration: 2.4s; } }
 
-/* Out of date (refresh failed, cache < 24h): a history icon (ClockCounterClockwise, icon/weaker) 4px after
+/* Stale (refresh failed, cache < 24h): a history icon (ClockCounterClockwise, icon/weaker) 4px after
    each amount (Figma outOfDateV2-historyIcon). Same for every purse, since they all come from the same fetch. */
 .v4-stale { display: none; margin-left: 4px; vertical-align: -2px; }
 .phone[data-balance="stale"] .v4-stale { display: inline-block; }

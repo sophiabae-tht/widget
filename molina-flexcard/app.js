@@ -1117,7 +1117,7 @@ function retry() {
     else applyBalance("failed");
   }, FETCH_MS);
 }
-// One tap target: Unable to load retries; a retry in progress waits; Loading and No balances open Care hub › Flex card
+// One tap target: Unable to load retries; a retry in progress waits; Loading and Empty open Care hub › Flex card
 statusOpen.addEventListener("click", () => {
   const state = phone.dataset.balance;
   if (state === "failed") retry();

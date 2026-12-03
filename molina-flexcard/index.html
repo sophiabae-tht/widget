@@ -251,15 +251,15 @@
         <div class="widget-switch balance-switch" id="balanceSwitch" role="radiogroup" aria-label="Widget state">
           <label><input type="radio" name="balance" value="launch" checked /><span><b>Launch</b>First time on the home screen</span></label>
           <label><input type="radio" name="balance" value="loading" /><span><b>Loading</b>First fetch running</span></label>
-          <label><input type="radio" name="balance" value="failed" /><span><b>Not loading</b>No cache, or &gt; 24h old</span></label>
-          <label><input type="radio" name="balance" value="empty" /><span><b>No balances</b>API returned no purses</span></label>
-          <label><input type="radio" name="balance" value="second" /><span><b>Second launch</b>Last balances cached</span></label>
-          <label><input type="radio" name="balance" value="stale" /><span><b>Out of date</b>Refresh failed, cache &lt; 24h</span></label>
+          <label><input type="radio" name="balance" value="failed" /><span><b>Error</b>No cache, or &gt; 24h old</span></label>
+          <label><input type="radio" name="balance" value="empty" /><span><b>Empty</b>API returned no purses</span></label>
+          <label><input type="radio" name="balance" value="second" /><span><b>Default</b>Last balances cached</span></label>
+          <label><input type="radio" name="balance" value="stale" /><span><b>Stale</b>Refresh failed, cache &lt; 24h</span></label>
         </div>
         <div class="balance-points" data-for="launch">
           <ul class="widget-points">
             <li>Nothing is cached yet, so the tile opens as <b>Loading</b> (spinner and &ldquo;Loading&hellip;&rdquo;) while the first fetch runs.</li>
-            <li>When balances arrive, it switches to the flippable tile on the first purse. If the first fetch fails, it goes to <b>Not loading</b>.</li>
+            <li>When balances arrive, it switches to the flippable tile on the first purse. If the first fetch fails, it goes to <b>Error</b>.</li>
             <li>No &ldquo;as of&rdquo; on the widget; Care hub &rsaquo; Flex card shows &ldquo;As of &hellip;&rdquo;. A purse that really is $0 still shows <b>$0.00</b>.</li>
           </ul>
           <button class="reset balance-replay" id="replayLaunch" type="button">Replay launch</button>
@@ -269,8 +269,8 @@
           <ul class="widget-points">
             <li>Only when there&rsquo;s nothing to show yet: the widget was just added (or the app&rsquo;s data was cleared) and the first fetch is running.</li>
             <li>Same frame as the loaded tile: <b>Flex Card balances</b> and the wallet icon on top, then a small spinner beside <b>Loading&hellip;</b> where the amount goes. No skeleton bars or shimmer (a widget can&rsquo;t animate them).</li>
-            <li>Later refreshes never show this: the widget keeps the balances it has while it refreshes (see <b>Second launch</b>).</li>
-            <li>Tapping the tile opens Care hub &rsaquo; Flex card. Balances arrive &rarr; the flippable tile. The fetch fails &rarr; <b>Not loading</b>.</li>
+            <li>Later refreshes never show this: the widget keeps the balances it has while it refreshes (see <b>Default</b>).</li>
+            <li>Tapping the tile opens Care hub &rsaquo; Flex card. Balances arrive &rarr; the flippable tile. The fetch fails &rarr; <b>Error</b>.</li>
           </ul>
           <p class="notes-android"><i>Android</i>Loading layout = android:initialLayout, so the launcher draws it before onUpdate() runs: the loaded tile&rsquo;s header (TextView &ldquo;Flex Card balances&rdquo; + wallet ImageView), then a horizontal LinearLayout with a ProgressBar (indeterminate, 16dp, android:indeterminateTint brand) and a TextView &ldquo;Loading&hellip;&rdquo; (8dp gap). Tile root opens Care hub &rsaquo; Flex card. Content description: &ldquo;Loading Flex Card balances&rdquo;. If the fetch takes more than ~15s, switch to the Unable to load layout.</p>
         </div>
@@ -298,7 +298,7 @@
         <div class="balance-points" data-for="second">
           <ul class="widget-points">
             <li>The last good balances show straight away from the cache, on the first purse, while a refresh runs quietly in the background.</li>
-            <li>Refresh succeeds &rarr; the balances update in place. Refresh fails &rarr; <b>Out of date</b> while the cache is less than 24 hours old, <b>Not loading</b> after that.</li>
+            <li>Refresh succeeds &rarr; the balances update in place. Refresh fails &rarr; <b>Stale</b> while the cache is less than 24 hours old, <b>Error</b> after that.</li>
           </ul>
           <p class="notes-android"><i>Android</i>Bind the cached purses first, then refresh. Keep the fetch time with the cache so the widget can tell fresh, out of date (&lt; 24h) and too old (&ge; 24h) apart.</p>
         </div>
@@ -306,7 +306,7 @@
           <ul class="widget-points">
             <li>The last refresh failed but the cached balances are less than 24 hours old: keep showing them, with a small history icon beside each amount.</li>
             <li>The icon is the only change, so it stays quiet. On its own it can be ambiguous, so its content description spells it out, and Care hub &rsaquo; Flex card shows &ldquo;As of &hellip;&rdquo; with Try again.</li>
-            <li>The next successful refresh removes the icon. Past 24 hours the tile goes to <b>Not loading</b>.</li>
+            <li>The next successful refresh removes the icon. Past 24 hours the tile goes to <b>Error</b>.</li>
           </ul>
           <p class="notes-android"><i>Android</i>The history icon (ClockCounterClockwise, icon/weaker) is an ImageView in the flipper&rsquo;s item layout, right after the amount TextView, visibility GONE by default. The RemoteViewsFactory sets it VISIBLE for every item when the data is stale; call notifyAppWidgetViewDataChanged() when that flag changes. Content description: &ldquo;Balance may be out of date&rdquo;.</p>
         </div>
