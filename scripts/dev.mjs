@@ -33,7 +33,7 @@ const types = {
   ".mp4": "video/mp4",
 };
 
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   let path;
   try { path = decodeURIComponent(url.pathname); } catch { res.writeHead(400); return res.end("Bad request"); }
@@ -58,7 +58,23 @@ createServer(async (req, res) => {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("404 Not found");
   }
-}).listen(port, host, () => {
-  console.log(`Dev server: http://${host}:${port}/`);
-  console.log(`Molina:     http://${host}:${port}/molina-flexcard/`);
 });
+
+// If the port is taken (e.g. the Claude preview pane already runs this server), try the next ones
+const MAX_TRIES = 20;
+let tryPort = port;
+server.on("error", (err) => {
+  if (err.code === "EADDRINUSE" && tryPort < port + MAX_TRIES) {
+    console.log(`Port ${tryPort} is in use, trying ${tryPort + 1}…`);
+    tryPort += 1;
+    server.listen(tryPort, host);
+  } else {
+    console.error(err.message);
+    process.exit(1);
+  }
+});
+server.on("listening", () => {
+  console.log(`Dev server: http://${host}:${tryPort}/`);
+  console.log(`Molina:     http://${host}:${tryPort}/molina-flexcard/`);
+});
+server.listen(tryPort, host);

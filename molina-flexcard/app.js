@@ -22,28 +22,28 @@ const C = "assets/carehub/";
 const NATIONS_PURSES = [
   {
     name: "2026 Health Screening Rewards", short: ["Health", "Screening"], amount: "$375.00",
-    icon: "icon-heartbeat.svg", icon16: "icon-gift-16.svg",
+    icon: "icon-heartbeat.svg", icon24: "icon-heartbeat-24.svg", icon16: "icon-gift-16.svg",
     expires: "Expires Dec 31, 2026",
     earn: "Added after you complete a preventive screening, like a mammogram, colon cancer screening, or diabetic eye exam. It can take up to 60 days after your visit to show up.",
     spend: ["Groceries", "Over-the-counter items", "Personal care", "Household essentials"],
   },
   {
     name: "Over the Counter, Food & Produce", short: ["OTC, Food", "& Produce"], amount: "$143.00",
-    icon: "icon-basket.svg", icon16: "icon-basket-16.svg",
+    icon: "icon-basket.svg", icon24: "icon-basket-24.svg", icon16: "icon-basket-16.svg",
     expires: "Expires Dec 31, 2026",
     earn: "Part of your plan. It's added to your card at the start of every quarter, and anything you don't use doesn't carry over.",
     spend: ["Fresh produce", "Healthy food", "Over-the-counter medicine", "Vitamins", "First aid"],
   },
   {
     name: "Post Discharge Incentives", short: ["Post", "Discharge"], amount: "$50.00",
-    icon: "icon-hospital.svg", icon16: "icon-hospital-16.svg",
+    icon: "icon-hospital.svg", icon24: "icon-hospital-24.svg", icon16: "icon-hospital-16.svg",
     expires: "Expires Dec 31, 2026",
     earn: "Added when you see your doctor for a follow-up visit within 7 days of leaving the hospital.",
     spend: ["Groceries", "Over-the-counter items", "Rides to appointments"],
   },
   {
     name: "Health Risk Assessment Rewards", short: ["Health", "Risk Assessment"], amount: "$25.00",
-    icon: "icon-clipboard-text.svg", icon16: "icon-clipboard-text-16.svg",
+    icon: "icon-clipboard-text.svg", icon24: "icon-clipboard-text-24.svg", icon16: "icon-clipboard-text-16.svg",
     expires: "Expires Dec 31, 2026",
     earn: "Added when you complete your yearly Health Risk Assessment, a short survey about your health.",
     spend: ["Groceries", "Over-the-counter items", "Personal care"],
