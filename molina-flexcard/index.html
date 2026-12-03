@@ -18,7 +18,7 @@
   <title>Widget prototype · v2/link</title>
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=133" />
+  <link rel="stylesheet" href="styles.css?v=135" />
 </head>
 <body>
   <main class="stage">
@@ -84,7 +84,7 @@
               <!-- Widget 1 status tile (loading / unable to load / no purses), from the state sketches.
                    One RemoteViews layout per state; each fills the same 112px tile. -->
               <div class="tile tile--status" id="flexStatusTile" role="group" aria-label="Flex Card balances">
-                <!-- Tapping the tile (outside Retry) opens Care hub › Flex card -->
+                <!-- One tap target for the whole tile: retries on Unable to load, otherwise opens Care hub › Flex card -->
                 <button class="status-open" id="statusOpen" type="button" aria-label="Open Flex card in Care hub"></button>
 
                 <!-- Loading: spinner + "Loading…", centred -->
@@ -93,26 +93,20 @@
                   <span class="status-loading-text">Loading&hellip;</span>
                 </span>
 
-                <!-- Unable to load: title, warning icon, one line of help, Retry button -->
+                <!-- Unable to load: centred like Loading, so a failed fetch changes in place.
+                     The whole tile retries. -->
                 <span class="status-error">
-                  <span class="v4-icon tile-icon" aria-hidden="true"><img src="assets/v4/icon-warning-circle-16.svg" width="16" height="16" alt="" draggable="false" /></span>
-                  <span class="status-title"><span>Unable</span><span>to load</span></span>
-                  <span class="status-help">Please try again.</span>
+                  <img class="status-error-ico" src="assets/v4/icon-warning-circle-16.svg" width="24" height="24" alt="" draggable="false" />
+                  <span class="status-error-title">Unable to load</span>
+                  <span class="status-error-retry"><img src="assets/v4/icon-arrow-clockwise-16.svg" width="16" height="16" alt="" draggable="false" />Retry</span>
                 </span>
-                <button class="status-retry-btn" id="statusRetry" type="button" aria-label="Retry loading Flex Card balances">
-                  <span class="status-retry-ico" aria-hidden="true">
-                    <img src="assets/v4/icon-arrow-clockwise-16.svg" width="16" height="16" alt="" draggable="false" />
-                    <span class="status-spinner"></span>
-                  </span>
-                  <span id="statusRetryText">Retry</span>
-                </button>
 
-                <!-- No purses: label, "None yet", "See how to earn" -->
+                <!-- No purses: an invitation, built like the Call tile (3 lines + icon in the tinted circle) -->
                 <span class="status-empty">
-                  <span class="v4-icon tile-icon" aria-hidden="true"><img src="assets/icon-cardholder.svg" width="16" height="16" alt="" draggable="false" /></span>
-                  <span class="v4-label"><span>Flex Card</span><span>rewards</span></span>
-                  <span class="status-headline">None yet</span>
-                  <span class="status-link">See how to earn</span>
+                  <span class="v4-icon tile-icon" aria-hidden="true"><img src="assets/v4/icon-gift-16.svg" width="16" height="16" alt="" draggable="false" /></span>
+                  <span class="tile-line">Earn</span>
+                  <span class="tile-line">Flex Card</span>
+                  <span class="tile-line">rewards</span>
                 </span>
               </div>
 
@@ -280,23 +274,23 @@
         <div class="balance-points" data-for="failed">
           <ul class="widget-points">
             <li>Network or API error with nothing cached, or the cache is more than 24 hours old (cut-off to confirm with Nicole).</li>
-            <li><b>Unable to load</b> as the title, a warning icon where the wallet icon goes, <b>Please try again.</b> under it and a full-width <b>Retry</b> button at the bottom. No red, no error codes, never $0.00 or &ldquo;&mdash;&rdquo;.</li>
-            <li>Tapping Retry: the &#8635; in the button turns into a spinner and the text reads &ldquo;Retrying&hellip;&rdquo;. Balances arrive &rarr; the flippable tile. Still failing &rarr; back to Unable to load.</li>
-            <li>Tapping anywhere else on the tile opens Care hub &rsaquo; Flex card, which shows the same error with its own Try again.</li>
+            <li>Centred, like <b>Loading</b>: a warning icon, <b>Unable to load</b>, and <b>&#8635; Retry</b> in brand colour. A failed first fetch changes in place, with no jump to a new layout. No red, no error codes, never $0.00 or &ldquo;&mdash;&rdquo;.</li>
+            <li>The whole tile is Retry. Tapping it shows the Loading tile again (spinner and &ldquo;Loading&hellip;&rdquo;). Balances arrive &rarr; the flippable tile. Still failing &rarr; back to Unable to load.</li>
+            <li>Care hub stays one tap away from the rest of the widget; Care hub &rsaquo; Flex card shows the same error with its own Try again.</li>
           </ul>
           <div class="widget-switch retry-switch" role="radiogroup" aria-label="What Retry does in this prototype">
             <label><input type="radio" name="retry" value="fail" checked /><span><b>Retry</b>Still fails</span></label>
             <label><input type="radio" name="retry" value="ok" /><span><b>Retry</b>Balances load</span></label>
           </div>
-          <p class="notes-android"><i>Android</i>Unable to load layout: title TextView (2 lines), warning ImageView in the same circle as the wallet icon, help TextView, and Retry as a LinearLayout (pill shape drawable, fill/brandweaker; &#8635; ImageView + &ldquo;Retry&rdquo; TextView, with a 16dp ProgressBar GONE). Retry has its own PendingIntent.getBroadcast() (FLAG_IMMUTABLE, action ACTION_RETRY) to the AppWidgetProvider; the tile root opens Care hub &rsaquo; Flex card. In onReceive(): partiallyUpdateAppWidget() to swap &#8635; for the ProgressBar and set &ldquo;Retrying&hellip;&rdquo;, then enqueue an expedited OneTimeWorkRequest. When it finishes, updateAppWidget() with the flipper or this layout again. Time out after ~15s so the spinner never runs forever. Content description on Retry: &ldquo;Retry loading Flex Card balances&rdquo;.</p>
+          <p class="notes-android"><i>Android</i>Unable to load layout: the same centred LinearLayout as Loading, with an ImageView (warning, 24dp), a TextView &ldquo;Unable to load&rdquo; and a horizontal LinearLayout (&#8635; ImageView + &ldquo;Retry&rdquo; TextView, brand tint). The tile root&rsquo;s setOnClickPendingIntent() is a PendingIntent.getBroadcast() (FLAG_IMMUTABLE, action ACTION_RETRY) to the AppWidgetProvider. In onReceive(): updateAppWidget() with the Loading layout, then enqueue an expedited OneTimeWorkRequest. When it finishes, updateAppWidget() with the flipper or the Unable to load layout again. Time out after ~15s so the spinner never runs forever. Content description on the tile: &ldquo;Unable to load Flex Card balances. Retry&rdquo;.</p>
         </div>
         <div class="balance-points" data-for="empty">
           <ul class="widget-points">
-            <li>The API answered but returned no purses. Nothing failed, so there&rsquo;s nothing to retry.</li>
-            <li>Same tile and spots: <b>Flex Card rewards</b>, <b>None yet</b> where the amount goes, and <b>See how to earn</b> where &ldquo;1 of 4&rdquo; goes. No &rsaquo; (nothing to flip).</li>
-            <li>The whole tile opens Care hub &rsaquo; Flex card, which explains how to earn rewards. Never $0.00 or &ldquo;&mdash;&rdquo;: on a home screen that reads as &ldquo;you have no money&rdquo;.</li>
+            <li>The API answered but returned no purses. Nothing failed, so it isn&rsquo;t shown as an error.</li>
+            <li>An invitation instead of an empty state: <b>Earn Flex Card rewards</b> with a gift icon, built exactly like the Call Member Services tile beside it. Never $0.00, &ldquo;&mdash;&rdquo; or &ldquo;None&rdquo;: on a home screen that reads as &ldquo;you have no money&rdquo;.</li>
+            <li>Tapping it opens Care hub &rsaquo; Flex card at how to earn rewards. The next refresh that returns purses switches to the flippable tile.</li>
           </ul>
-          <p class="notes-android"><i>Android</i>Status layout, empty state: the bottom-right ImageView and ProgressBar GONE, one setOnClickPendingIntent() on the tile root &rarr; Care hub &rsaquo; Flex card (deep link to how to earn). Switches to the flipper on the next refresh that returns purses.</p>
+          <p class="notes-android"><i>Android</i>Same layout as the Call tile: a TextView (&ldquo;Earn Flex Card rewards&rdquo;, 3 lines) and an ImageView (gift) in the tinted circle. One setOnClickPendingIntent() on the tile root &rarr; Care hub &rsaquo; Flex card, deep-linked to how to earn. Content description: &ldquo;Earn Flex Card rewards&rdquo;.</p>
         </div>
         <div class="balance-points" data-for="second">
           <ul class="widget-points">
@@ -509,6 +503,6 @@
   </main>
   <script src="fullscreen-guide.js?v=3"></script>
   <script src="mobile-view-share.js?v=3"></script>
-  <script src="app.js?v=137"></script>
+  <script src="app.js?v=139"></script>
 </body>
 </html>

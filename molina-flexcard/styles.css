@@ -1558,13 +1558,13 @@ html.full .toast { bottom: calc(48px + var(--home-lift)); }
 
 .tile--status { position: relative; height: 112px; padding: 0; }
 .tile.tile--status:active { background: var(--fill-brandveryweak); } /* each target shows its own press */
-.status-loading, .status-error, .status-empty, .widget .status-retry-btn { display: none; }
-.tile--status[data-state="loading"] .status-loading,
-.tile--status:is([data-state="failed"], [data-state="retrying"]) .status-error,
+.status-loading, .status-error, .status-empty { display: none; }
+/* Retrying looks exactly like Loading */
+.tile--status:is([data-state="loading"], [data-state="retrying"]) .status-loading,
+.tile--status[data-state="failed"] .status-error,
 .tile--status[data-state="empty"] .status-empty { display: flex; }
-.widget .tile--status:is([data-state="failed"], [data-state="retrying"]) .status-retry-btn { display: flex; }
 
-/* Whole tile → Care hub › Flex card (Retry sits above it) */
+/* One target for the whole tile: Retry on Unable to load, Care hub › Flex card otherwise */
 .widget .status-open { position: absolute; inset: 0; z-index: 4; border-radius: 15px; background: none; }
 .widget .status-open:active { transform: none; background: var(--fill-brandweaker); }
 
@@ -1572,29 +1572,17 @@ html.full .toast { bottom: calc(48px + var(--home-lift)); }
 .status-loading { position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 8px; pointer-events: none; }
 .status-loading-text { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--text-weak); }
 
-/* Unable to load: 12 + 40 title + 18 help + 4 + 28 Retry + 12 = 112 */
-.status-error { position: absolute; inset: 0; flex-direction: column; padding: 11px; pointer-events: none; }
-.status-title { display: flex; flex-direction: column; padding-right: 32px; font-size: 16px; line-height: 20px; font-weight: 600; color: var(--text-weak); }
-.status-help { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--text-weak); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.widget .status-retry-btn {
-  position: absolute; left: 11px; right: 11px; bottom: 11px; height: 28px; z-index: 5;
-  align-items: center; justify-content: center; gap: 4px; border-radius: 14px;
-  background: var(--fill-brandweaker); color: var(--text-brand); font-size: 14px; line-height: 20px; font-weight: 600;
-}
-.widget .status-retry-btn:active { transform: none; background: rgba(71, 84, 235, 0.18); }
-.widget .status-retry-btn:disabled { cursor: default; }
-.status-retry-ico { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; }
-.status-retry-ico > * { display: none; }
-.tile--status[data-state="failed"] .status-retry-ico img { display: block; }
-.tile--status[data-state="retrying"] .status-retry-ico .status-spinner { display: block; width: 14px; height: 14px; }
+/* Unable to load: centred like Loading (icon, title, ↻ Retry); the whole tile retries */
+.status-error { position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 4px; pointer-events: none; }
+.status-error-ico { display: block; margin-bottom: 2px; }
+.status-error-title { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--text-weak); }
+.status-error-retry { display: flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-brand); }
+.status-error-retry img { display: block; }
 
-/* No balances: label, "None yet" where the amount goes, "See how to earn" bottom left */
-.status-empty { position: absolute; inset: 0; flex-direction: column; padding: 11px; pointer-events: none; }
-.status-empty .v4-label { padding-right: 32px; }
-.status-headline { font-size: 16px; line-height: 28px; font-weight: 600; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.status-link { margin-top: auto; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-brand); white-space: nowrap; }
+/* No balances: "Earn Flex Card rewards" + gift icon, laid out exactly like the Call tile */
+.status-empty { position: absolute; inset: 0; flex-direction: column; padding: 11px 43px 11px 11px; pointer-events: none; }
 
-/* Indeterminate ProgressBar, brand tint (16dp in Retry, 24dp for Loading) */
+/* Indeterminate ProgressBar, brand tint, 24dp */
 .status-spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(71, 84, 235, 0.2); border-top-color: var(--text-brand); animation: status-spin 0.9s linear infinite; box-sizing: border-box; }
 .status-spinner--lg { width: 24px; height: 24px; border-width: 3px; }
 @keyframes status-spin { to { transform: rotate(360deg); } }

@@ -1061,9 +1061,9 @@ flexLinkTile.addEventListener("click", () => openApp("flex", flexLinkTile, { sou
 /* Widget 1 states (layouts from the state sketches).
    launch: nothing cached yet → Loading (spinner + "Loading…") until the first fetch returns, then the flipper.
    loading: holds that Loading tile.
-   failed (no cache / cache > 24h): "Unable to load · Please try again." + Retry button.
-   retrying: Retry tapped → spinner in the button, then balances or back to failed.
-   empty (API returned no purses): "Flex Card rewards · None yet · See how to earn".
+   failed (no cache / cache > 24h): centred "Unable to load" + ↻ Retry; the whole tile retries.
+   retrying: looks exactly like Loading, then balances or back to failed.
+   empty (API returned no purses): "Earn Flex Card rewards" + gift icon, like the Call tile.
    second: cached balances show straight away and refresh quietly.
    stale: refresh failed, cache < 24h → cached balances with a clock beside each amount. */
 const balanceInputs = [...document.querySelectorAll('input[name="balance"]')];
@@ -1073,12 +1073,17 @@ const showsStatus = (state) => STATUS_STATES.includes(state);
 const FETCH_MS = 1600;
 let fetchTimer = null;
 const flexStatusTile = document.getElementById("flexStatusTile");
-const statusRetry = document.getElementById("statusRetry");
+const statusOpen = document.getElementById("statusOpen");
+const STATUS_LABEL = {
+  loading: "Loading Flex Card balances",
+  retrying: "Loading Flex Card balances",
+  failed: "Unable to load Flex Card balances. Retry",
+  empty: "Earn Flex Card rewards",
+};
 function renderStatus(state) {
   if (!showsStatus(state)) return;
   flexStatusTile.dataset.state = state;
-  document.getElementById("statusRetryText").textContent = state === "retrying" ? "Retrying\u2026" : "Retry";
-  statusRetry.disabled = state === "retrying";
+  statusOpen.setAttribute("aria-label", STATUS_LABEL[state]);
 }
 // A fresh widget (re)bind starts on the first purse, with auto-advance back on
 function resetPurses() {
@@ -1111,8 +1116,12 @@ function retry() {
     else applyBalance("failed");
   }, FETCH_MS);
 }
-document.getElementById("statusOpen").addEventListener("click", () => openApp("flex", flexStatusTile, { source: "widget" }));
-statusRetry.addEventListener("click", retry);
+// One tap target: Unable to load retries; a retry in progress waits; Loading and No balances open Care hub › Flex card
+statusOpen.addEventListener("click", () => {
+  const state = phone.dataset.balance;
+  if (state === "failed") retry();
+  else if (state !== "retrying") openApp("flex", flexStatusTile, { source: "widget" });
+});
 balanceInputs.forEach((r) => r.addEventListener("change", () => {
   if (phone.dataset.answer !== "pager") setAnswer("pager");
   setBalance(r.value);
