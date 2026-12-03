@@ -42,7 +42,7 @@ const NATIONS_PURSES = [
     spend: ["Groceries", "Over-the-counter items", "Rides to appointments"],
   },
   {
-    name: "Health Risk Assessment Rewards", short: ["Health Risk", "Assessment"], amount: "$25.00",
+    name: "Health Risk Assessment Rewards", short: ["Health", "Risk Assessment"], amount: "$25.00",
     icon: "icon-clipboard-text.svg", icon16: "icon-clipboard-text-16.svg",
     expires: "Expires Dec 31, 2026",
     earn: "Added when you complete your yearly Health Risk Assessment, a short survey about your health.",
@@ -852,6 +852,7 @@ function stopAuto() { clearInterval(autoTimer); autoTimer = null; }
 function startAuto() {
   stopAuto();
   if (!phone.hasAttribute("data-auto") || used || phone.dataset.answer !== "pager") return;
+  if (phone.dataset.balance === "failed" || phone.dataset.balance === "empty") return; // link tile showing
   const ms = flexTile.dataset.mode === "stack" ? 8000 : 5000;
   autoTimer = setInterval(() => {
     if (phone.classList.contains("app-open") || phone.classList.contains("dialer-open") || drag) return;
@@ -980,10 +981,26 @@ nameInputs.forEach((r) => r.addEventListener("change", () => {
 const flexLinkTile = document.getElementById("flexLinkTile");
 flexLinkTile.addEventListener("click", () => openApp("flex", flexLinkTile, { source: "widget" }));
 
+/* Balance data states (Widget 1). "failed" (no cache / cache > 24h) and "empty" (no purses) show the
+   Widget 2 link tile instead of the flipper; "cached" (refresh failed, cache < 24h) looks like "ok". */
+const balanceInputs = [...document.querySelectorAll('input[name="balance"]')];
+const showsLinkTile = (state) => state === "failed" || state === "empty";
+function setBalance(state) {
+  balanceInputs.forEach((r) => (r.checked = r.value === state));
+  phone.dataset.balance = state;
+  if (showsLinkTile(state)) stopAuto(); else startAuto();
+}
+balanceInputs.forEach((r) => r.addEventListener("change", () => {
+  if (phone.dataset.answer !== "pager") setAnswer("pager");
+  setBalance(r.value);
+  backToWidget();
+}));
+
 
 setMode("flipper");
 applyHints();
 setAnswer(widgetInputs.find((r) => r.checked).value === "1" ? "pager" : w2Version);
+setBalance(balanceInputs.find((r) => r.checked)?.value || "ok");
 
 /* Android engineering notes: hidden by default; the toggle shows them (remembered on this device) */
 const androidToggle = document.getElementById("androidToggle");

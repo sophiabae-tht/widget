@@ -5,6 +5,15 @@
       "name": "widget",
       "url": "http://127.0.0.1:5188",
       "port": 5188
+    },
+    {
+      "name": "widget-static",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "const h=require('http'),f=require('fs'),p=require('path');const R='/Users/sophia.bae/Documents/GitHub/widget';const T={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.json':'application/json','.woff2':'font/woff2','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'};h.createServer((q,s)=>{let u=decodeURIComponent(q.url.split('?')[0]);let fp=p.join(R,u);if(u.endsWith('/'))fp=p.join(fp,'index.html');f.readFile(fp,(e,b)=>{if(e){s.writeHead(404);return s.end('404')}s.writeHead(200,{'Content-Type':T[p.extname(fp)]||'application/octet-stream','Cache-Control':'no-store'});s.end(b)})}).listen(5189,'127.0.0.1')"
+      ],
+      "port": 5189
     }
   ]
 }
