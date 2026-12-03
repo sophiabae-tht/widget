@@ -917,7 +917,7 @@ html.stacked .notes { flex: none; width: 100%; max-width: 560px; min-width: 0; m
 .ch-circle--32 { width: 32px; height: 32px; }
 .ch-circle--48 { width: 48px; height: 48px; }
 .ch-circle img { display: block; }
-.ch-card-shadow, .ch-nav-card, .ch-perk, .ch-contact, .ch-app { background: #fff; border-radius: 16px; box-shadow: 0 2px 8px rgba(12, 15, 65, 0.05); }
+.ch-card-shadow, .ch-contact, .ch-app { background: #fff; border-radius: 16px; box-shadow: 0 2px 8px rgba(12, 15, 65, 0.05); }
 
 /* Member ID */
 .ch-member { display: flex; align-items: center; gap: 16px; padding: 16px 16px 8px; }
@@ -925,14 +925,10 @@ html.stacked .notes { flex: none; width: 100%; max-width: 560px; min-width: 0; m
 .ch-member-label { display: block; font-size: 14px; line-height: 20px; font-weight: 500; color: #696d9b; }
 .ch-member-id { display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text-strong); }
 
-/* Flex card entry (cardNavigationItem) */
-.ch-nav-card { display: block; width: 100%; padding: 16px; text-align: left; transition: box-shadow 0.15s; }
-.ch-nav-main { display: flex; align-items: center; gap: 16px; }
+/* Flex card entry text (cardFlexCard) */
 .ch-nav-text { flex: 1; min-width: 0; }
 .ch-nav-title { display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text-strong); }
 .ch-nav-body { display: block; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-weak); }
-/* Figma 2737:10808: "Last updated" line under the card content, no divider */
-.ch-nav-foot { display: block; padding-top: 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: #696d9b; }
 
 /* Horizontal scrollers */
 .ch-hscroll { display: flex; gap: 16px; padding: 16px 16px 4px; overflow-x: auto; scrollbar-width: none; }
@@ -962,61 +958,118 @@ html.stacked .notes { flex: none; width: 100%; max-width: 560px; min-width: 0; m
 .skel--line { height: 12px; background: rgba(12, 15, 65, 0.05); }
 .skel--icon { flex: none; width: 20px; height: 20px; border-radius: 6px; margin-top: 2px; }
 
-/* Flex card purses (cardPerk) */
-.ch-perk { display: flex; align-items: flex-start; width: 100%; text-align: left; transition: box-shadow 0.15s, transform 0.15s var(--ease-standard); }
-.ch-perk:active, .ch-nav-card:active { transform: scale(0.98); }
-.ch-perk > .ch-circle { margin: 16px 0 0 16px; }
-.ch-perk-text { flex: 1; min-width: 0; padding: 16px; }
-.ch-perk-text > span { display: block; }
-.ch-perk-caret { flex: none; align-self: center; margin-right: 12px; }
-/* With the caret, long portal names wrap to a second line instead of being cut off */
-.ch-perk:has(.ch-perk-caret) .ch-perk-text { padding-right: 8px; }
-.ch-perk:has(.ch-perk-caret) .ch-perk-name { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.ch-perk-name { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-weak); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ch-perk-amount { margin-top: 4px; font-size: 24px; line-height: 32px; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
-.ch-perk-label { margin-top: 4px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-weak); }
+/* Care hub → Flex card entry (cardFlexCard, Figma 6365:9913) */
+.ch-flex-entry {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px; text-align: left;
+  background: #fff; border-radius: 16px; box-shadow: 0 2px 8px var(--shadow-weaker);
+  transition: transform 0.15s var(--ease-standard);
+}
+.ch-flex-entry-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.ch-flex-entry > img { flex: none; }
+
+/* Flex card purses (cardPurse, Figma 6378:9905) */
+.ch-purse-card {
+  position: relative; display: flex; flex-direction: column; width: 100%; padding: 16px 52px 20px 16px; text-align: left;
+  background: #fff; border-radius: 16px; box-shadow: 0 2px 8px var(--shadow-weaker);
+  transition: transform 0.15s var(--ease-standard);
+}
+button.ch-purse-card:active, .ch-flex-entry:active, .ch-app-link:active { transform: scale(0.98); }
+.ch-purse-eyebrow { display: flex; align-items: center; gap: 16px; height: 32px; } /* fixed: a 2-line name spills 4px above and below, centred on the icon */
+.ch-purse-name { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-weak); }
+.ch-purse-balance { display: flex; flex-direction: column; gap: 6px; padding-left: 48px; }
+.ch-purse-amount { font-size: 24px; line-height: 32px; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.ch-purse-label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-weak); }
+.ch-purse-caret { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
+/* details=false (Launch): view-only, no caret, so the text runs to the card's edge; name row hugs its text */
+.ch-purse-card--view { padding-right: 16px; }
+.ch-purse-card--view .ch-purse-eyebrow { height: auto; min-height: 32px; }
+/* Two-line name: tighter (heading=2 lines variant) */
+.ch-purse-card--2line { padding-bottom: 16px; }
+.ch-purse-card--2line .ch-purse-balance { gap: 4px; padding-top: 6px; }
+/* Loading (state=skeleton): no shadow, grey circle and bars */
+.ch-purse-card--skeleton { box-shadow: none; }
+.ch-skel-circle { background: rgba(13, 17, 64, 0.1); }
+.ch-skel-row { display: flex; align-items: center; }
+.ch-skel-row--20 { height: 20px; }
+.ch-skel-row--32 { height: 32px; }
+.ch-skel { display: block; height: 12px; border-radius: 6px; background: var(--fill-weaker); }
 .ch-updated { padding: 16px 16px 0; font-size: 14px; line-height: 20px; font-weight: 500; color: #696d9b; }
 
-/* One purse: a sub-page laid out like the app's detail pages (Figma drafts/v2 references).
-   perksDetailExpanded: logo, uppercase eyebrow, title, accordions, pinned primary button.
-   Thrive wallet (walletBalance): tinted balance card, light top band, foot strip. */
+/* Page states (fullScreenMessage, Figma 6405:10406 / 6405:10617): laid out over the whole screen as in
+   Figma, so it reaches up behind the app bar and page header (status + 56 + 60); the scroller clips that part.
+   Rows: icon at the bottom of the top half, 112 of text, button at the top of the bottom half. */
+.ch-message {
+  flex: 1 0 auto; display: grid; grid-template-rows: minmax(0, 1fr) 112px minmax(0, 1fr); justify-items: center;
+  margin-top: calc(-116px - var(--sb, 52px)); padding: 16px; text-align: center; pointer-events: none;
+}
+.ch-message .ch-btn-primary { pointer-events: auto; }
+.ch-message-icon { align-self: end; display: flex; padding: 12px; border-radius: 999px; }
+.ch-message-icon img { display: block; }
+.ch-message-icon--danger { background: rgba(217, 54, 54, 0.07); }
+.ch-message-icon--neutral { background: var(--fill-weaker); }
+.ch-message-text { padding-top: 8px; }
+.ch-message-heading { margin: 0; padding: 16px 16px 0; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--text-strong); }
+.ch-message-body { margin: 0; padding: 12px 16px 0; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--text-weak); }
+.ch-message-actions { align-self: start; padding-top: 24px; } /* spacer/8 + 16 */
+.ch-btn-primary {
+  padding: 12px 16px; border-radius: 12px; background: #4754eb;
+  font-size: 16px; line-height: 24px; font-weight: 600; color: #fff;
+}
+
+/* One purse: a sub-page (Figma 6365:10292…10295): purse icon, title, purseBalanceCard,
+   accordionPanel, "Shop with your card" + cardAppLink */
 .app-screen--sub .app-nav { display: none; }
 .app-screen--core.app-screen--sub .app-body { padding-bottom: 0; }
-.ch-purse-logo { padding: 16px 16px 0; }
-.ch-circle--64 { width: 64px; height: 64px; }
+.ch-purse-icon { padding: 16px 16px 0; }
 .ch-eyebrow { font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase; color: var(--text-weak); }
 .ch-h3 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; color: var(--text-strong); }
-.ch-purse-title { padding: 16px 16px 8px; } /* + spacer/8 under the title (Figma) */
+.ch-purse-title { padding: 16px 16px 8px; } /* + spacer/8 under the title */
 
-.ch-wallet { border: 1px solid rgba(71, 84, 235, 0.2); border-radius: 16px; background: var(--fill-brandweaker); overflow: hidden; }
-.ch-wallet-top { padding: 16px; background: var(--fill-inversemidweak); }
+/* purseBalanceCard (Figma 6352:7910) */
+.ch-wallet { border: 1px solid #d9e1f7; border-radius: 16px; background: var(--fill-brandweaker); overflow: hidden; }
+.ch-wallet-top { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: rgba(255, 255, 255, 0.5); }
 .ch-wallet-top .ch-eyebrow { color: #696d9b; }
-.ch-wallet-amount { margin-top: 8px; font-size: 24px; line-height: 32px; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
-.ch-wallet-asof { margin-top: 2px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-weak); }
-.ch-wallet-foot { padding: 12px 16px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-strong); }
+.ch-wallet-figures { display: flex; flex-direction: column; gap: 4px; }
+.ch-wallet-amount { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.ch-wallet-asof { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-weak); }
+.ch-wallet-foot { margin: 0; padding: 12px 16px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-strong); }
 
-.ch-accordions { padding: 8px 16px 0; } /* spacer/8 under the balance card */
-.ch-acc { border-top: 1px solid rgba(12, 15, 65, 0.1); }
-.ch-acc:first-child { border-top: 0; } /* divider only between sections */
+/* accordionPanel: a divider above every item, 16 between items */
+.ch-accordions { display: flex; flex-direction: column; gap: 16px; padding: 24px 16px 0; } /* spacer/8 + 16 */
+.ch-acc { border-top: 1px solid rgba(12, 15, 65, 0.05); }
 .ch-acc-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 24px 0 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 16px 0 8px;
   text-align: left; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text-strong);
 }
 .ch-acc-head img { flex: none; transition: transform 0.2s var(--ease-standard); }
 .ch-acc-head[aria-expanded="false"] img { transform: rotate(180deg); }
-.ch-acc-head[aria-expanded="false"] { padding-bottom: 24px; } /* closed: even space above and below the title */
+.ch-acc-head[aria-expanded="false"] { padding-bottom: 16px; } /* closed: even space above and below the title */
 .ch-acc-head[aria-expanded="false"] + .ch-acc-body { display: none; }
-.ch-acc-body { padding: 16px 0 24px; }
+.ch-acc-body { padding-bottom: 16px; }
 .ch-purse-copy { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--text-weak); }
-.ch-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.ch-tags li {
-  padding: 6px 12px; border-radius: 999px; background: var(--fill-brandweaker);
-  font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-strong);
+.ch-bullets { margin: 0; padding: 0 0 16px; list-style: none; }
+.ch-bullets li { display: flex; gap: 16px; padding-top: 24px; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--text-weak); }
+.ch-bullet { flex: none; width: 24px; text-align: center; }
+
+/* sectionHeader with a divider on top */
+.ch-section-rule { padding: 16px 16px 0; }
+.ch-section-rule h3 {
+  margin: 0; padding: 16px 0 8px; border-top: 1px solid rgba(12, 15, 65, 0.05);
+  font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text-strong);
 }
 
-/* Benefits Pro link-out card (Care hub cardNavigationItem), with room for the gesture area below */
-.ch-purse-shop { padding-bottom: 40px; }
-.ch-purse-app { flex: none; display: block; width: 48px; height: 48px; border-radius: 12px; }
+/* cardAppLink (Figma 6371:10041), with room for the gesture area below */
+.ch-purse-shop { padding-bottom: 32px; }
+.ch-app-link {
+  display: flex; align-items: center; gap: 16px; width: 100%; padding: 20px 16px; text-align: left;
+  background: #fff; border-radius: 16px; box-shadow: 0 2px 8px var(--shadow-weaker);
+  transition: transform 0.15s var(--ease-standard);
+}
+.ch-app-link-logo { flex: none; display: block; width: 64px; height: 64px; border-radius: 8px; object-fit: cover; }
+.ch-app-link-text { flex: 1; min-width: 0; }
+.ch-app-link-name { display: block; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase; color: var(--text-weak); }
+.ch-app-link-desc { display: block; padding-top: 4px; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--text-weak); }
+.ch-app-link > img:last-child { flex: none; }
 
 /* Widget → Flex card: one-time "lives in Care hub" note */
 .app-screen--core .app-body > * { flex-shrink: 0; }
@@ -1497,18 +1550,59 @@ html.full .toast { bottom: calc(48px + var(--home-lift)); }
 .dl-end:disabled { cursor: default; }
 
 /* ---------- Widget 1 states ----------
-   Launch (while the first fetch runs), Not loading and No balances swap the flippable tile for the
-   Widget 2 link tile. Second launch (cached balances) looks like Launch once loaded. */
-.phone[data-answer="pager"]:is([data-balance="loading"], [data-balance="failed"], [data-balance="empty"]) #flexTile { display: none; }
-/* Same 112px row as the flipper, so the widget doesn't change height when it falls back */
-.phone[data-answer="pager"]:is([data-balance="loading"], [data-balance="failed"], [data-balance="empty"]) #flexLinkTile { display: flex; height: 112px; }
+   Loading (first launch), Couldn't load (+ retrying) and No balances swap the flipper for the status
+   tile: same 112px tile, same spots as a purse. Label top left, wallet icon top right, bold line,
+   bottom-left line, bottom-right control. Second launch (cached) looks like a loaded launch. */
+#flexStatusTile { display: none; }
+.phone[data-answer="pager"]:is([data-balance="loading"], [data-balance="failed"], [data-balance="retrying"], [data-balance="empty"]) #flexTile { display: none; }
+.phone[data-answer="pager"]:is([data-balance="loading"], [data-balance="failed"], [data-balance="retrying"], [data-balance="empty"]) #flexStatusTile { display: block; }
+
+.tile--status { position: relative; height: 112px; padding: 0; }
+.tile--status .v4-label { padding-right: 32px; }
+.status-body { position: absolute; left: 11px; right: 11px; top: 11px; display: flex; flex-direction: column; pointer-events: none; }
+/* Bold line sits where the amount does on a purse */
+.status-headline { font-size: 16px; line-height: 28px; font-weight: 600; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Top half → Care hub › Flex card (same as a purse's top half) */
+.widget .status-open { position: absolute; left: 0; right: 0; top: 0; height: 50%; z-index: 4; border-radius: 15px 15px 0 0; background: none; }
+/* Bottom half = the action: Try again (broadcast → refresh) or See how to earn (→ Care hub) */
+.widget .status-action {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 50%; z-index: 4;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 5px 7px 11px; border-radius: 0 0 15px 15px; background: none; text-align: left;
+}
+.widget .status-action:active { transform: none; }
+.status-action-text { padding-bottom: 4px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-weaker); white-space: nowrap; }
+.status-action-icon { position: relative; width: 28px; height: 28px; border-radius: 16px; display: flex; align-items: center; justify-content: center; transition: background-color 0.15s; }
+.status-action-icon > * { display: none; }
+/* Actions read as actions: brand colour, like the in-app text buttons */
+.tile--status:is([data-state="failed"], [data-state="empty"]) .status-action-text { color: var(--text-brand); }
+.tile--status[data-state="failed"] .status-retry { display: block; }
+.tile--status:is([data-state="loading"], [data-state="retrying"]) .status-spinner { display: block; }
+.tile--status[data-state="failed"] .status-action:active .status-action-icon { background: rgba(71, 84, 235, 0.18); }
+.tile--status[data-state="failed"] .status-action:active,
+.tile--status[data-state="empty"] .status-open:active,
+.tile--status[data-state="empty"] .status-action:active { background: var(--fill-brandweaker); }
+/* Empty: nothing to retry, so the whole tile is one target (Care hub › Flex card) */
+.tile--status[data-state="empty"] .status-open { height: 100%; border-radius: 15px; }
+.tile--status[data-state="empty"] .status-action { z-index: 5; height: 40px; }
+/* Loading: no bold line yet (nothing to show), just "Loading…" and the spinner */
+.tile--status[data-state="loading"] .status-headline { visibility: hidden; }
+/* Indeterminate ProgressBar, 16dp, brand tint */
+.status-spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(71, 84, 235, 0.2); border-top-color: var(--text-brand); animation: status-spin 0.9s linear infinite; }
+@keyframes status-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .status-spinner { animation-duration: 2.4s; } }
 
 .balance-states { margin-top: 18px; }
 .balance-states-title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: #0c0f41; }
-.balance-switch { margin-top: 10px; }
+.balance-switch { margin-top: 10px; grid-template-columns: repeat(3, 1fr); }
 .balance-points { display: none; margin-top: 4px; }
 .balance-replay { margin-top: 8px; }
 .balance-states:has(input[name="balance"][value="launch"]:checked) .balance-points[data-for="launch"],
+.balance-states:has(input[name="balance"][value="loading"]:checked) .balance-points[data-for="loading"],
 .balance-states:has(input[name="balance"][value="failed"]:checked) .balance-points[data-for="failed"],
 .balance-states:has(input[name="balance"][value="empty"]:checked) .balance-points[data-for="empty"],
 .balance-states:has(input[name="balance"][value="second"]:checked) .balance-points[data-for="second"] { display: block; }
+.widget .status-open:active { transform: none; }
+/* The parent tile doesn't tint as a whole; each half shows its own press */
+.tile.tile--status:active { background: var(--fill-brandveryweak); }
+.retry-switch { margin-top: 8px; }

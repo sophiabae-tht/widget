@@ -77,30 +77,90 @@ const RESOURCE_SKELETONS = [
   { title: "36%", lines: ["90%", "48%"] },
 ];
 
+// Flex card page states (Core App Experience, Figma 6359:7164). The page follows the prototype's
+// widget state switcher: failed → "unavailable", empty → "none". "loading" while the first fetch
+// (Launch) or Try again is still running.
+let flexLoading = false;
+const flexPageState = () => flexLoading || phone.dataset.balance === "loading" ? "loading"
+  : phone.dataset.balance === "failed" ? "unavailable"
+  : phone.dataset.balance === "empty" ? "none" : "ok";
+// fullScreenMessage: icon, heading, body, optional primary button
+const fullScreenMessage = ({ tone, icon, heading, body, action }) => `
+  <div class="ch-message">
+    <span class="ch-message-icon ch-message-icon--${tone}"><img src="${C}${icon}" width="24" height="24" alt="" /></span>
+    <div class="ch-message-text">
+      <h3 class="ch-message-heading">${heading}</h3>
+      <p class="ch-message-body">${body}</p>
+    </div>
+    ${action ? `<div class="ch-message-actions"><button class="ch-btn-primary" type="button" data-retry>${action}</button></div>` : "<div></div>"}
+  </div>`;
+// Which cardPurse variant the Flex card page uses (Figma "Prototype card style"):
+// Launch = details=false (view-only: no caret, not tappable, no purse pages yet);
+// Second launch = details=true (caret; each card opens its purseDetail page).
+const flexDetails = () => phone.dataset.balance === "second";
+// cardPurse (details=false): purse icon + name on one row, amount and "Available balance" indented under the name
+const cardPurseView = (p) => `
+  <div class="ch-pad"><div class="ch-purse-card ch-purse-card--view">
+    <span class="ch-purse-eyebrow">
+      <span class="ch-circle ch-circle--32"><img src="${C}${p.icon}" width="20" height="20" alt="" /></span>
+      <span class="ch-purse-name">${p.name}</span>
+    </span>
+    <span class="ch-purse-balance">
+      <span class="ch-purse-amount">${p.amount}</span>
+      <span class="ch-purse-label">Available balance</span>
+    </span>
+  </div></div>`;
+// cardPurse (details=true): same, plus a caret; the whole card opens the purse page
+const cardPurse = (p, i) => `
+  <div class="ch-pad"><button class="ch-purse-card" type="button" data-goto="purse" data-purse="${i}">
+    <span class="ch-purse-eyebrow">
+      <span class="ch-circle ch-circle--32"><img src="${C}${p.icon}" width="20" height="20" alt="" /></span>
+      <span class="ch-purse-name">${p.name}</span>
+    </span>
+    <span class="ch-purse-balance">
+      <span class="ch-purse-amount">${p.amount}</span>
+      <span class="ch-purse-label">Available balance</span>
+    </span>
+    <img class="ch-purse-caret" src="${C}icon-caret-right-20.svg" width="20" height="20" alt="" />
+  </button></div>`;
+// Loading skeleton of cardPurse: same box, grey bars, no shadow
+const cardPurseSkeleton = () => `
+  <div class="ch-pad"><div class="ch-purse-card ch-purse-card--skeleton" aria-hidden="true">
+    <span class="ch-purse-eyebrow">
+      <span class="ch-circle ch-circle--32 ch-skel-circle"></span>
+      <span class="ch-skel-row ch-skel-row--20"><i class="ch-skel" style="width: 140px"></i></span>
+    </span>
+    <span class="ch-purse-balance">
+      <span class="ch-skel-row ch-skel-row--32"><i class="ch-skel" style="width: 96px"></i></span>
+      <span class="ch-skel-row ch-skel-row--20"><i class="ch-skel" style="width: 110px"></i></span>
+    </span>
+  </div></div>`;
+
 const DESTINATIONS = {
-  // Flex card (Figma 2737:10925): purse name + available balance only, named as on the Nations
-  // portal. No "lives in Care hub" copy: it opens with Care hub underneath, which shows where it lives.
+  // Flex card (Figma 6359:7164, "Details"): purse name + available balance only, named as on the
+  // Nations portal. Page states: loading (skeleton cards), unavailable (Try again), no purses.
   flex: {
     title: "Flex card",
     core: true,
-    html: () => `
+    sub: true, // Figma: back arrow, no tab bar
+    html: () => {
+      const state = flexPageState();
+      if (state === "unavailable") return `
+        <div class="ch-page-header"><h2 class="ch-h2">Flex card</h2></div>
+        ${fullScreenMessage({ tone: "danger", icon: "icon-warning-24.svg", heading: "We couldn’t load your balances", body: "Your Flex card still works. Please try again in a few minutes.", action: "Try again" })}`;
+      if (state === "none") return `
+        <div class="ch-page-header"><h2 class="ch-h2">Flex card</h2></div>
+        ${fullScreenMessage({ tone: "neutral", icon: "icon-cardholder-24-weaker.svg", heading: "No balances to show yet", body: "When Molina adds benefits to your Flex card, you’ll see them here." })}`;
+      return `
       ${pageHeader("Flex card", "View your available balance for each benefit.")}
-      ${NATIONS_PURSES.map((p, i) => `
-      <div class="ch-pad"><button class="ch-perk" type="button" data-goto="purse" data-purse="${i}">
-        <span class="ch-circle ch-circle--32"><img src="${C}${p.icon}" width="20" height="20" alt="" /></span>
-        <span class="ch-perk-text">
-          <span class="ch-perk-name">${p.name}</span>
-          <span class="ch-perk-amount">${p.amount}</span>
-          <span class="ch-perk-label">Available balance</span>
-        </span>
-        <img class="ch-perk-caret" src="${C}icon-caret-right-20.svg" width="20" height="20" alt="" />
-      </button></div>`).join("")}
-      <p class="ch-updated">Last updated today, ${timeNow()}</p>`,
+      ${state === "loading"
+        ? NATIONS_PURSES.map(cardPurseSkeleton).join("")
+        : `${NATIONS_PURSES.map(flexDetails() ? cardPurse : cardPurseView).join("")}
+      <p class="ch-updated">Last updated today, ${timeNow()}</p>`}`;
+    },
   },
-  // One purse (tap a purse on the Flex card page). A sub-page, laid out like the app's other detail
-  // pages (Figma drafts/v2 references): perksDetailExpanded for the header (minus the brand eyebrow) and accordions, the
-  // Thrive wallet's walletBalance card for the balance. No tab bar on sub-pages. Benefits Pro is
-  // the Care hub link-out card (cardNavigationItem with the external-link icon).
+  // One purse (tap a purse on the Flex card page). A sub-page (no tab bar), Figma 6359:7164:
+  // purse icon, title, purseBalanceCard, accordionPanel, "Shop with your card" + cardAppLink.
   // The balance always reads "Available balance" with the time it was fetched, so it can't be
   // mistaken for the purse's total (Molina feedback, 11/6). Copy is placeholder; see NATIONS_PURSES.
   purse: {
@@ -112,33 +172,36 @@ const DESTINATIONS = {
       const accordion = (title, body) => `
         <div class="ch-acc">
           <button class="ch-acc-head" type="button" aria-expanded="true" data-accordion>
-            <span>${title}</span><img src="${C}icon-caret-up-20.svg" width="20" height="20" alt="" />
+            <span>${title}</span><img src="${C}icon-caret-up-16.svg" width="16" height="16" alt="" />
           </button>
           <div class="ch-acc-body">${body}</div>
         </div>`;
       return `
-      <div class="ch-purse-logo"><span class="ch-circle ch-circle--64"><img src="${C}${p.icon}" width="32" height="32" alt="" /></span></div>
+      <div class="ch-purse-icon"><span class="ch-circle ch-circle--48"><img src="${C}${p.icon24}" width="24" height="24" alt="" /></span></div>
       <h2 class="ch-h3 ch-purse-title">${p.name}</h2>
       <div class="ch-pad"><div class="ch-wallet">
         <div class="ch-wallet-top">
           <p class="ch-eyebrow">Available balance</p>
-          <p class="ch-wallet-amount">${p.amount}</p>
-          <p class="ch-wallet-asof">${balanceAsOf()}</p>
+          <div class="ch-wallet-figures">
+            <p class="ch-wallet-amount">${p.amount}</p>
+            <p class="ch-wallet-asof">${balanceAsOf()}</p>
+          </div>
         </div>
         <p class="ch-wallet-foot">${p.expires}</p>
       </div></div>
       <div class="ch-accordions">
         ${accordion("How you get it", `<p class="ch-purse-copy">${p.earn}</p>`)}
-        ${accordion("Where you can use it", `<ul class="ch-tags">${p.spend.map((s) => `<li>${s}</li>`).join("")}</ul>`)}
+        ${accordion("Where you can use it", `<ul class="ch-bullets">${p.spend.map((s) => `<li><span class="ch-bullet" aria-hidden="true">•</span>${s}</li>`).join("")}</ul>`)}
       </div>
-      ${section("Shop with your card")}
+      <div class="ch-section-rule"><h3>Shop with your card</h3></div>
       <div class="ch-pad ch-purse-shop">
-        <button class="ch-nav-card" type="button" data-benefits-pro>
-          <span class="ch-nav-main">
-            <img class="ch-purse-app" src="${C}app-benefits-pro.webp" width="48" height="48" alt="" />
-            <span class="ch-nav-text"><span class="ch-nav-title">Benefits Pro</span><span class="ch-nav-body">Find eligible items and stores near you</span></span>
-            <img src="${C}icon-arrow-square-out.svg" width="20" height="20" alt="" />
+        <button class="ch-app-link" type="button" data-benefits-pro>
+          <img class="ch-app-link-logo" src="${C}app-benefits-pro.webp" width="64" height="64" alt="" />
+          <span class="ch-app-link-text">
+            <span class="ch-app-link-name">Benefits Pro</span>
+            <span class="ch-app-link-desc">Find eligible items and stores near you</span>
           </span>
+          <img src="${C}icon-arrow-square-out-20-weaker.svg" width="20" height="20" alt="" />
         </button>
       </div>`;
     },
@@ -154,15 +217,14 @@ const DESTINATIONS = {
         <span class="ch-member-icon"><img src="${C}logo-molina-icon.svg" width="22" height="19" alt="" /></span>
         <span><span class="ch-member-label">Molina member ID</span><span class="ch-member-id">W123456789</span></span>
       </div>
-      ${section("Your benefits")}
+      ${section("Balances")}
       <div class="ch-pad">
-        <button class="ch-nav-card" data-goto="flex" type="button">
-          <span class="ch-nav-main">
-            <span class="ch-circle ch-circle--48"><img src="${C}icon-cardholder-24.svg" width="24" height="24" alt="" /></span>
+        <button class="ch-flex-entry" data-goto="flex" type="button">
+          <span class="ch-flex-entry-main">
+            <span class="ch-circle ch-circle--32"><img src="${C}icon-cardholder-20.svg" width="20" height="20" alt="" /></span>
             <span class="ch-nav-text"><span class="ch-nav-title">Flex card</span><span class="ch-nav-body">Check your card’s balances</span></span>
-            <img src="${C}icon-caret-right-20.svg" width="20" height="20" alt="" />
           </span>
-          <span class="ch-nav-foot">Last updated at ${timeNow()}</span>
+          <img src="${C}icon-caret-right-20.svg" width="20" height="20" alt="" />
         </button>
       </div>
       <div class="ch-spacer"></div>
@@ -388,6 +450,14 @@ function renderApp() {
   appBack.hidden = !!dest.root && appStack.length === 1;
   appBody.innerHTML = dest.html(opts);
   appBody.scrollTop = 0;
+  // cardPurse with a two-line name (OTC, HRA) uses the tighter Figma spacing
+  appBody.querySelectorAll("button.ch-purse-card .ch-purse-name").forEach((n) => {
+    n.closest(".ch-purse-card").classList.toggle("ch-purse-card--2line", n.offsetHeight > 20);
+  });
+}
+// Re-render the open page in place (balance switcher, Try again), keeping the back stack
+function refreshApp() {
+  if (phone.classList.contains("app-open") && appStack.length) renderApp();
 }
 function openApp(key, fromEl, opts = {}) {
   if (!DESTINATIONS[key]) return;
@@ -464,6 +534,13 @@ appBody.addEventListener("click", (e) => {
     if (link.dataset.purse) opts.purse = Number(link.dataset.purse);
     appStack.push({ key: link.dataset.goto, opts });
     renderApp();
+    return;
+  }
+  // Flex card "unavailable" → Try again: skeleton while it refetches, then balances
+  if (e.target.closest("[data-retry]")) {
+    flexLoading = true;
+    renderApp();
+    setTimeout(() => { flexLoading = false; setBalance("launch", { animate: false }); refreshApp(); }, 900);
     return;
   }
   const acc = e.target.closest("[data-accordion]");
@@ -852,7 +929,7 @@ function stopAuto() { clearInterval(autoTimer); autoTimer = null; }
 function startAuto() {
   stopAuto();
   if (!phone.hasAttribute("data-auto") || used || phone.dataset.answer !== "pager") return;
-  if (showsLinkTile(phone.dataset.balance)) return; // link tile showing
+  if (showsStatus(phone.dataset.balance)) return; // status tile showing, no flipper
   const ms = flexTile.dataset.mode === "stack" ? 8000 : 5000;
   autoTimer = setInterval(() => {
     if (phone.classList.contains("app-open") || phone.classList.contains("dialer-open") || drag) return;
@@ -982,13 +1059,39 @@ const flexLinkTile = document.getElementById("flexLinkTile");
 flexLinkTile.addEventListener("click", () => openApp("flex", flexLinkTile, { source: "widget" }));
 
 /* Widget 1 states.
-   launch: nothing cached, so the link tile shows ("loading") until the first fetch returns, then the flipper.
-   failed (not loading: no cache / cache > 24h) and empty (no purses): the link tile instead of the flipper.
-   second: cached balances show straight away; a failed refresh keeps them while they're < 24h old. */
+   launch: nothing cached yet → status tile "Loading…" until the first fetch returns, then the flipper.
+   failed (not loading: no cache / cache > 24h): status tile "Couldn't load" + Try again (bottom half).
+   retrying: Try again tapped → "Trying again…" with a spinner, then balances or back to failed.
+   empty (API returned no purses): status tile "Flex Card rewards · None yet · See how to earn".
+   second: cached balances show straight away; a failed refresh keeps them while they're < 24h old.
+   Android: one status layout (same views as a purse) with text / icon / visibility swapped per state. */
 const balanceInputs = [...document.querySelectorAll('input[name="balance"]')];
-const showsLinkTile = (state) => state === "failed" || state === "empty" || state === "loading";
-const LAUNCH_FETCH_MS = 1600;
-let launchTimer = null;
+const retryInputs = [...document.querySelectorAll('input[name="retry"]')];
+const STATUS_STATES = ["loading", "failed", "retrying", "empty"];
+const showsStatus = (state) => STATUS_STATES.includes(state);
+const FETCH_MS = 1600;
+let fetchTimer = null;
+const flexStatusTile = document.getElementById("flexStatusTile");
+const STATUS_COPY = {
+  loading:  { l1: "Flex Card", l2: "balances", headline: "",              action: "Loading\u2026" },
+  failed:   { l1: "Flex Card", l2: "balances", headline: "Couldn\u2019t load", action: "Try again" },
+  retrying: { l1: "Flex Card", l2: "balances", headline: "Couldn\u2019t load", action: "Trying again\u2026" },
+  empty:    { l1: "Flex Card", l2: "rewards",  headline: "None yet",      action: "See how to earn" },
+};
+function renderStatus(state) {
+  const c = STATUS_COPY[state];
+  if (!c) return;
+  flexStatusTile.dataset.state = state;
+  document.getElementById("statusL1").textContent = c.l1;
+  document.getElementById("statusL2").textContent = c.l2;
+  document.getElementById("statusHeadline").textContent = c.headline;
+  document.getElementById("statusActionText").textContent = c.action;
+  const action = document.getElementById("statusAction");
+  action.disabled = state === "loading" || state === "retrying";
+  action.setAttribute("aria-label", state === "failed" ? "Try again to load Flex Card balances"
+    : state === "empty" ? "See how to earn Flex Card rewards"
+    : state === "loading" ? "Loading Flex Card balances" : c.action);
+}
 // A fresh widget (re)bind starts on the first purse, with auto-advance back on
 function resetPurses() {
   page = 0;
@@ -999,17 +1102,32 @@ function resetPurses() {
 }
 function applyBalance(state) {
   phone.dataset.balance = state;
-  if (showsLinkTile(state)) stopAuto(); else startAuto();
+  renderStatus(state);
+  if (showsStatus(state)) stopAuto(); else startAuto();
 }
 function setBalance(state, { animate = true } = {}) {
-  clearTimeout(launchTimer);
+  clearTimeout(fetchTimer);
   balanceInputs.forEach((r) => (r.checked = r.value === state));
   if (state === "launch" || state === "second") resetPurses();
   if (state === "launch" && animate) {
     applyBalance("loading");
-    launchTimer = setTimeout(() => applyBalance("launch"), LAUNCH_FETCH_MS);
+    fetchTimer = setTimeout(() => applyBalance("launch"), FETCH_MS);
   } else applyBalance(state);
 }
+// Try again: Android → broadcast to the provider → partiallyUpdateAppWidget (spinner) → fetch → updateAppWidget
+function retry() {
+  if (phone.dataset.balance !== "failed") return;
+  applyBalance("retrying");
+  fetchTimer = setTimeout(() => {
+    if (retryInputs.find((r) => r.checked)?.value === "ok") setBalance("launch", { animate: false });
+    else applyBalance("failed");
+  }, FETCH_MS);
+}
+document.getElementById("statusOpen").addEventListener("click", () => openApp("flex", flexStatusTile, { source: "widget" }));
+document.getElementById("statusAction").addEventListener("click", () => {
+  if (phone.dataset.balance === "failed") retry();
+  else if (phone.dataset.balance === "empty") openApp("flex", flexStatusTile, { source: "widget" });
+});
 balanceInputs.forEach((r) => r.addEventListener("change", () => {
   if (phone.dataset.answer !== "pager") setAnswer("pager");
   setBalance(r.value);
