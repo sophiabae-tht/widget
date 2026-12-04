@@ -42,7 +42,7 @@ const NATIONS_PURSES = [
     spend: ["Groceries", "Over-the-counter items", "Rides to appointments"],
   },
   {
-    name: "Health Risk Assessment Rewards", short: ["Health", "Risk Assessment"], amount: "$25.00",
+    name: "Health Risk Assessment Rewards", short: ["Health Risk", "Assessment"], amount: "$25.00",
     icon: "icon-clipboard-text.svg", icon24: "icon-clipboard-text-24.svg", icon16: "icon-clipboard-text-16.svg",
     expires: "Expires Dec 31, 2026",
     earn: "Added when you complete your yearly Health Risk Assessment, a short survey about your health.",
@@ -1058,15 +1058,15 @@ nameInputs.forEach((r) => r.addEventListener("change", () => {
 const flexLinkTile = document.getElementById("flexLinkTile");
 flexLinkTile.addEventListener("click", () => openApp("flex", flexLinkTile, { source: "widget" }));
 
-/* Widget 1 states (Figma onWidget 3003:22815). Every state keeps the loaded tile's frame:
+/* Widget 1 states (Figma widgetFlexCardTile 3027:21471). Loading and error keep the loaded tile's frame:
    "Flex Card balances" + wallet icon on top, the state in the bottom half.
-   launch: nothing cached yet → Loading (spinner + "Loading…") until the first fetch returns, then the flipper.
+   launch: nothing cached yet → Loading (placeholder bars) until the first fetch returns, then the flipper.
    loading: holds that Loading tile.
-   failed (no cache / cache > 24h): "Unable to load" + ↻ Retry; the whole tile retries.
+   failed (no cache / cache > 24h): "Unable to load" + ↻ Try again; the whole tile retries.
    retrying: looks exactly like Loading, then balances or back to failed.
-   empty (API returned no purses): "No rewards yet" + How to earn ›.
+   empty (rewards not set up or none earned yet): the static Flex Card tile, "View your Flex Card balances".
    second: cached balances show straight away and refresh quietly.
-   stale: refresh failed, cache < 24h → cached balances with a history icon beside each amount. */
+   stale: refresh failed, cache < 24h → cached balances, same look as Default. */
 const balanceInputs = [...document.querySelectorAll('input[name="balance"]')];
 const retryInputs = [...document.querySelectorAll('input[name="retry"]')];
 const STATUS_STATES = ["loading", "failed", "retrying", "empty"];
@@ -1078,13 +1078,12 @@ const statusOpen = document.getElementById("statusOpen");
 const STATUS_LABEL = {
   loading: "Loading Flex Card balances",
   retrying: "Loading Flex Card balances",
-  failed: "Unable to load Flex Card balances. Retry",
-  empty: "No Flex Card rewards yet. How to earn",
+  failed: "Unable to load Flex Card balances. Try again",
 };
 function renderStatus(state) {
   if (!showsStatus(state)) return;
   flexStatusTile.dataset.state = state;
-  statusOpen.setAttribute("aria-label", STATUS_LABEL[state]);
+  if (STATUS_LABEL[state]) statusOpen.setAttribute("aria-label", STATUS_LABEL[state]);
 }
 // A fresh widget (re)bind starts on the first purse, with auto-advance back on
 function resetPurses() {
@@ -1108,7 +1107,7 @@ function setBalance(state, { animate = true } = {}) {
     fetchTimer = setTimeout(() => applyBalance("launch"), FETCH_MS);
   } else applyBalance(state);
 }
-// Try again: Android → broadcast to the provider → partiallyUpdateAppWidget (spinner) → fetch → updateAppWidget
+// Try again: Android → broadcast to the provider → partiallyUpdateAppWidget (Loading layout) → fetch → updateAppWidget
 function retry() {
   if (phone.dataset.balance !== "failed") return;
   applyBalance("retrying");
