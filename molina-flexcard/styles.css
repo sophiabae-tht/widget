@@ -1086,6 +1086,9 @@ button.ch-purse-card:active, .ch-flex-entry:active, .ch-app-link:active { transf
 .phone:is(:not([data-answer="pager"]), [data-answer="pager"][data-balance="empty"]) .tile-row #callTile .tile-face { position: absolute; height: auto; }
 .phone:is(:not([data-answer="pager"]), [data-answer="pager"][data-balance="empty"]) .tile-row #callTile .tile-icon { margin-left: 0; }
 /* Only the active widget's settings show */
+#widgetSwitch { grid-template-columns: repeat(3, 1fr); }
+.notes:not([data-launch="2"]) .launch2-only,
+.notes[data-launch="2"] .launch1-only { display: none; }
 .notes:not([data-answer="pager"]) .w1-only,
 .notes[data-answer="pager"] .w2-only { display: none; }
 
@@ -1595,13 +1598,15 @@ html.full .toast { bottom: calc(48px + var(--home-lift)); }
 
 .balance-states { margin-top: 18px; }
 .balance-states-title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: #0c0f41; }
-.balance-switch { margin-top: 10px; grid-template-columns: repeat(3, 1fr); }
+.version-title { margin-top: 18px; }
+.version-title + .widget-switch { margin-top: 10px; }
+.balance-switch { margin-top: 10px; grid-template-columns: repeat(6, auto); }
+.balance-switch span { align-items: center; padding: 6px 4px; }
 .balance-points { display: none; margin-top: 4px; }
-.balance-replay { margin-top: 8px; }
 .balance-states:has(input[name="balance"][value="launch"]:checked) .balance-points[data-for="launch"],
 .balance-states:has(input[name="balance"][value="loading"]:checked) .balance-points[data-for="loading"],
 .balance-states:has(input[name="balance"][value="failed"]:checked) .balance-points[data-for="failed"],
 .balance-states:has(input[name="balance"][value="empty"]:checked) .balance-points[data-for="empty"],
-.balance-states:has(input[name="balance"][value="second"]:checked) .balance-points[data-for="second"],
+.balance-states:has(input[name="balance"][value="zero"]:checked) .balance-points[data-for="zero"],
 .balance-states:has(input[name="balance"][value="stale"]:checked) .balance-points[data-for="stale"] { display: block; }
 .retry-switch { margin-top: 8px; }

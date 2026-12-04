@@ -285,17 +285,18 @@
       <p class="notes-sub"><a href="../">← Back to the current prototype</a> (Widgets 1 and 2). This archive keeps Widget 3.</p>
       <h2 class="notes-h2">Three Humana widgets</h2>
       <p class="notes-sub">Three ways the Humana widget could work, from today's to device-level. Static: today's widget, whose links hand off to the MyHumana sign-in. Flippable card: Healthy Spending Card balances, one at a time. Dynamic: the widget picks the member's next step, and a tap completes it on the device.</p>
+
+      <h3 class="version-title">Version</h3>
+      <div class="widget-switch" id="widgetSwitch" role="radiogroup" aria-label="Version">
+        <label><input type="radio" name="widget" value="1" checked /><span><b>Widget 1</b>Static, tap-only</span></label>
+        <label><input type="radio" name="widget" value="2" /><span><b>Widget 2</b>Flippable card</span></label>
+        <label><input type="radio" name="widget" value="3" /><span><b>Widget 3</b>Dynamic, device-level</span></label>
+      </div>
       <label class="android-toggle">
         <input type="checkbox" id="androidToggle" role="switch" />
         <span class="android-toggle-track" aria-hidden="true"></span>
         <span>Show Android engineering notes</span>
       </label>
-
-      <div class="widget-switch" id="widgetSwitch" role="radiogroup" aria-label="Widget">
-        <label><input type="radio" name="widget" value="1" checked /><span><b>Widget 1</b>Static, tap-only</span></label>
-        <label><input type="radio" name="widget" value="2" /><span><b>Widget 2</b>Flippable card</span></label>
-        <label><input type="radio" name="widget" value="3" /><span><b>Widget 3</b>Dynamic, device-level</span></label>
-      </div>
       </div>
 
       <section class="widget-section w1-only" aria-labelledby="w1Title">

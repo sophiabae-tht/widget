@@ -1037,6 +1037,8 @@ html.stacked .notes { flex: none; width: 100%; max-width: 560px; min-width: 0; m
 .notes-intro ~ .widget-section { border-top: 0; padding-top: 0; }
 
 /* Widget 1 / Widget 2 switch + sections in the side notes */
+.version-title { margin: 18px 0 0; font-size: 15px; line-height: 22px; font-weight: 600; color: #0c0f41; }
+.version-title + .widget-switch { margin-top: 10px; }
 .widget-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 12px; background: rgba(12, 15, 65, 0.06); }
 .widget-switch label { cursor: pointer; }
 .widget-switch input { position: absolute; opacity: 0; pointer-events: none; }

@@ -49,6 +49,8 @@ const NATIONS_PURSES = [
     spend: ["Groceries", "Over-the-counter items", "Personal care"],
   },
 ];
+// Empty, $0 state: every purse still shows, at $0.00 (widget and Care hub alike)
+const shownAmount = (p) => document.querySelector('input[name="balance"]:checked')?.value === "zero" ? "$0.00" : p.amount;
 // Times follow the viewer's real clock. "Last updated" / "As of" is when the page was opened (when
 // the app would fetch the balances), stamped at render: "3:42 PM". The balance's as-of carries the
 // date too (Sam, 11/6): "As of Nov 10, 3:42 PM". The status bar ticks separately (see Clock below).
@@ -95,9 +97,10 @@ const fullScreenMessage = ({ tone, icon, heading, body, action }) => `
     ${action ? `<div class="ch-message-actions"><button class="ch-btn-primary" type="button" data-retry>${action}</button></div>` : "<div></div>"}
   </div>`;
 // Which cardPurse variant the Flex card page uses (Figma "Prototype card style"):
-// Launch = details=false (view-only: no caret, not tappable, no purse pages yet);
-// Second launch = details=true (caret; each card opens its purseDetail page).
-const flexDetails = () => phone.dataset.balance === "second";
+// Widget 1 (Launch 1) = details=false (view-only: no caret, not tappable, no purse pages yet);
+// Widget 2 (Launch 2) = details=true (caret; each card opens its purseDetail page).
+let launch2 = false;
+const flexDetails = () => launch2;
 // cardPurse (details=false): purse icon + name on one row, amount and "Available balance" indented under the name
 const cardPurseView = (p) => `
   <div class="ch-pad"><div class="ch-purse-card ch-purse-card--view">
@@ -106,7 +109,7 @@ const cardPurseView = (p) => `
       <span class="ch-purse-name">${p.name}</span>
     </span>
     <span class="ch-purse-balance">
-      <span class="ch-purse-amount">${p.amount}</span>
+      <span class="ch-purse-amount">${shownAmount(p)}</span>
       <span class="ch-purse-label">Available balance</span>
     </span>
   </div></div>`;
@@ -118,7 +121,7 @@ const cardPurse = (p, i) => `
       <span class="ch-purse-name">${p.name}</span>
     </span>
     <span class="ch-purse-balance">
-      <span class="ch-purse-amount">${p.amount}</span>
+      <span class="ch-purse-amount">${shownAmount(p)}</span>
       <span class="ch-purse-label">Available balance</span>
     </span>
     <img class="ch-purse-caret" src="${C}icon-caret-right-20.svg" width="20" height="20" alt="" />
@@ -183,7 +186,7 @@ const DESTINATIONS = {
         <div class="ch-wallet-top">
           <p class="ch-eyebrow">Available balance</p>
           <div class="ch-wallet-figures">
-            <p class="ch-wallet-amount">${p.amount}</p>
+            <p class="ch-wallet-amount">${shownAmount(p)}</p>
             <p class="ch-wallet-asof">${balanceAsOf()}</p>
           </div>
         </div>
@@ -598,8 +601,8 @@ const PAGE_TURN_MS = 700; // Page turn look (styles.css @keyframes v4-page-turn)
 // Purse labels on the widget: "short" = the Figma widget frames (3 purses, 2-line labels),
 // "portal" = the Nations portal names from the Flex card page (4 purses, name clamped to 2 lines).
 const widgetPurses = (names) => names === "portal"
-  ? NATIONS_PURSES.map((p) => ({ name: p.name, amount: p.amount, icon: `${C}${p.icon}`, icon16: `assets/v4/${p.icon16}` }))
-  : NATIONS_PURSES.map((p) => ({ line1: p.short[0], line2: p.short[1], amount: p.amount, icon: `${C}${p.icon}`, icon16: `assets/v4/${p.icon16}` }));
+  ? NATIONS_PURSES.map((p) => ({ name: p.name, amount: shownAmount(p), icon: `${C}${p.icon}`, icon16: `assets/v4/${p.icon16}` }))
+  : NATIONS_PURSES.map((p) => ({ line1: p.short[0], line2: p.short[1], amount: shownAmount(p), icon: `${C}${p.icon}`, icon16: `assets/v4/${p.icon16}` }));
 let cards = [];
 let railCount = null;
 /* ---------- Widget 1 · v4 looks (Figma Molina_Widget_v4, frames v4/w1) ----------
@@ -1016,7 +1019,8 @@ hintInputs.forEach((inp) => inp.addEventListener("change", applyHints));
 document.getElementById("hintRecommended").addEventListener("click", () => { setFlip("slide"); setCtl("v4-right"); setHints([]); });
 document.getElementById("hintFigma").addEventListener("click", () => { setFlip("slide"); setCtl("dots"); setHints([]); });
 
-/* Widget 1 = flippable purse tile ("pager"). Widget 2 = static, tap-only link tile ("no"). */
+/* Widget 1 = flippable purse tile ("pager"). Widget 2 = the same tile, Launch 2 (Care hub purse pages on).
+   Widget 3 = static, tap-only link tile ("no"). */
 const answerInputs = [...document.querySelectorAll('input[name="answer"]')];
 const widgetInputs = [...document.querySelectorAll('input[name="widget"]')];
 const nameInputs = [...document.querySelectorAll('input[name="names"]')];
@@ -1027,9 +1031,10 @@ function setAnswer(value) {
     w2Version = value;
     answerInputs.forEach((r) => (r.checked = r.value === value));
   }
-  widgetInputs.forEach((r) => (r.checked = r.value === (value === "pager" ? "1" : "2")));
+  widgetInputs.forEach((r) => (r.checked = r.value === (value === "pager" ? (launch2 ? "2" : "1") : "3")));
   phone.dataset.answer = value;
   notes.dataset.answer = value;
+  notes.dataset.launch = launch2 ? "2" : "1";
   if (value === "pager") startAuto(); else stopAuto();
 }
 // Switching widgets from the project page while the phone is in an app: back to the home screen, so the
@@ -1043,7 +1048,11 @@ function backToWidget() {
   closeApp();
 }
 answerInputs.forEach((r) => r.addEventListener("change", () => { setAnswer(r.value); backToWidget(); }));
-widgetInputs.forEach((r) => r.addEventListener("change", () => setAnswer(r.value === "1" ? "pager" : w2Version)));
+widgetInputs.forEach((r) => r.addEventListener("change", () => {
+  if (r.value !== "3") launch2 = r.value === "2";
+  setAnswer(r.value === "3" ? w2Version : "pager");
+  backToWidget();
+}));
 // Touching any Widget 1 option switches to Widget 1
 document.querySelectorAll("#modeControls, #hintControls, #namesControls").forEach((f) =>
   f.addEventListener("change", () => { if (phone.dataset.answer !== "pager") setAnswer("pager"); }));
@@ -1065,7 +1074,7 @@ flexLinkTile.addEventListener("click", () => openApp("flex", flexLinkTile, { sou
    failed (no cache / cache > 24h): "Unable to load" + ↻ Try again; the whole tile retries.
    retrying: looks exactly like Loading, then balances or back to failed.
    empty (rewards not set up or none earned yet): the static Flex Card tile, "View your Flex Card balances".
-   second: cached balances show straight away and refresh quietly.
+   zero: the purses exist but hold $0.00 → the flippable tile as usual, showing $0.00.
    stale: refresh failed, cache < 24h → cached balances, same look as Default. */
 const balanceInputs = [...document.querySelectorAll('input[name="balance"]')];
 const retryInputs = [...document.querySelectorAll('input[name="retry"]')];
@@ -1101,7 +1110,7 @@ function applyBalance(state) {
 function setBalance(state, { animate = true } = {}) {
   clearTimeout(fetchTimer);
   balanceInputs.forEach((r) => (r.checked = r.value === state));
-  if (state === "launch" || state === "second" || state === "stale") resetPurses();
+  if (state === "launch" || state === "second" || state === "stale" || state === "zero") resetPurses();
   if (state === "launch" && animate) {
     applyBalance("loading");
     fetchTimer = setTimeout(() => applyBalance("launch"), FETCH_MS);
@@ -1127,15 +1136,11 @@ balanceInputs.forEach((r) => r.addEventListener("change", () => {
   setBalance(r.value);
   backToWidget();
 }));
-document.getElementById("replayLaunch").addEventListener("click", () => {
-  if (phone.dataset.answer !== "pager") setAnswer("pager");
-  setBalance("launch");
-  backToWidget();
-});
 
 setMode("flipper");
 applyHints();
-setAnswer(widgetInputs.find((r) => r.checked).value === "1" ? "pager" : w2Version);
+launch2 = widgetInputs.find((r) => r.checked).value === "2";
+setAnswer(widgetInputs.find((r) => r.checked).value === "3" ? w2Version : "pager");
 setBalance(balanceInputs.find((r) => r.checked)?.value || "launch", { animate: false });
 
 /* Android engineering notes: hidden by default; the toggle shows them (remembered on this device) */
