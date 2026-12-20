@@ -15,6 +15,8 @@
     if (new URLSearchParams(location.search).has("full") || navigator.standalone || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches)
       document.documentElement.classList.add("full");
   </script>
+  <!-- On a phone: Pixel launcher around the widget, widget drawn as on a device (device-look.js) -->
+  <script src="device-look.js?v=2"></script>
   <title>Widget prototype · v2/link</title>
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600,700&display=swap" />
@@ -494,6 +496,6 @@
   </main>
   <script src="fullscreen-guide.js?v=3"></script>
   <script src="mobile-view-share.js?v=3"></script>
-  <script src="app.js?v=153"></script>
+  <script src="app.js?v=154"></script>
 </body>
 </html>

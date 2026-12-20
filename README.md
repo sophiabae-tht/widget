@@ -16,6 +16,12 @@ The check is in `middleware.js` (Vercel Routing Middleware) and only runs on Ver
 
 It will be live at `/<slug>/`.
 
+## On a phone
+
+Each prototype loads `device-look.js` in its `<head>`. On an Android phone or iPhone, the home screen looks like a real Pixel launcher (wallpaper, round app icons, search bar under the dock), and the widget looks the way a real Android widget draws it: system font instead of General Sans, no shadows. Apps the prototype opens keep their own look. Add `?device` to a link to see this on a desktop, or `?device=off` to turn it off on a phone. Copy the file into new prototype folders.
+
+The native version of the Molina widget, for the emulator's real home screen, is in `android/` (see its README).
+
 ## Images and caching
 
 - Use WebP for photos and raster icons, sized at no more than 3× their display size. A full-screen PNG can be several MB; the same image as WebP is usually under 100 KB.

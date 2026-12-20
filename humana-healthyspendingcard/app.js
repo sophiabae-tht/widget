@@ -272,7 +272,9 @@ function windowAt(el) {
   const W = appScreen.offsetWidth, H = appScreen.offsetHeight;
   const r = phoneRect(el);
   const k = r.w / W;
-  const radius = el.classList.contains("dock-app") ? r.w * 0.26 : 16; // a dock icon: its rounded-square corners
+  // a dock icon: its rounded-square corners, or a circle with the device look (device-look.js, Pixel launcher)
+  const iconShape = document.documentElement.classList.contains("device-look") ? 0.5 : 0.26;
+  const radius = el.classList.contains("dock-app") ? r.w * iconShape : 16;
   return {
     transform: `translate(${r.x}px, ${r.y}px) scale(${k})`,
     clipPath: `inset(0px 0px ${Math.max(0, H - r.h / k)}px 0px round ${radius / k}px)`,
