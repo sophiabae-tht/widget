@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Molina widget</string>
+    <string name="widget_label">Molina Healthcare</string>
+    <string name="widget_description">Plan benefits, Flex Card balances and Member Services</string>
+    <string name="see_more"><u>See more</u></string>
+    <string name="card_body">Find out what your plan covers and how to make the most of it.</string>
+    <string name="explore_benefits">Explore your benefits</string>
+    <string name="call_line1">Call</string>
+    <string name="call_line2">Member</string>
+    <string name="call_line3">Services</string>
+    <string name="member_services_number">1-800-555-0142</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One purse = one flipper item (widgetFlexCardTile, Figma 2900:17847):
+     12 + 40 name (2 lines, cut off with …) + 28 amount + 20 "1 of 4" + 12 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/purse_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView android:id="@+id/purse_line1" style="@style/TileLine"
+        android:layout_width="match_parent" android:layout_marginEnd="36dp" />
+    <TextView android:id="@+id/purse_line2" style="@style/TileLine"
+        android:layout_width="match_parent" android:layout_marginEnd="36dp" />
+
+    <TextView
+        android:id="@+id/purse_amount"
+        android:layout_width="wrap_content"
+        android:layout_height="28dp"
+        android:gravity="center_vertical"
+        android:textSize="16sp"
+        android:maxLines="1"
+        android:includeFontPadding="false"
+        android:fontFamily="sans-serif"
+                android:textFontWeight="600"
+        android:fontFeatureSettings="tnum"
+        android:textColor="@color/text_strong" />
+
+    <TextView
+        android:id="@+id/purse_count"
+        android:layout_width="wrap_content"
+        android:layout_height="20dp"
+        android:gravity="center_vertical"
+        android:textSize="14sp"
+        android:maxLines="1"
+        android:includeFontPadding="false"
+        android:fontFamily="sans-serif-medium"
+        android:fontFeatureSettings="tnum"
+        android:textColor="@color/text_weak" />
+</LinearLayout>

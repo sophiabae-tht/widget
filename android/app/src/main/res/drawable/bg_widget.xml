@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- .widget: background-base, 16dp corners, plus the soft blue blob (gradient-blue.svg, 8% #4754EB, heavily blurred) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/background_base" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <gradient
+                android:type="radial"
+                android:centerX="0.5"
+                android:centerY="0.86"
+                android:gradientRadius="260dp"
+                android:startColor="#1A4754EB"
+                android:centerColor="#0A4754EB"
+                android:endColor="#004754EB" />
+        </shape>
+    </item>
+</layer-list>

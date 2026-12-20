@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tokens from molina-flexcard/styles.css -->
+<resources>
+    <color name="background_base">#F9F9FB</color>
+    <color name="text_weak">#565A86</color>
+    <color name="text_brand">#4754EB</color>
+    <color name="text_strong">#1F2247</color>
+    <color name="text_weaker">#696D9B</color>
+    <color name="fill_weaker">#0D0C0F41</color>          <!-- rgba(12,15,65,0.05) -->
+    <color name="fill_inversemidweak">#A6FFFFFF</color>  <!-- rgba(255,255,255,0.65) -->
+    <color name="fill_brandweaker">#1A4754EB</color>     <!-- rgba(71,84,235,0.10) -->
+    <color name="fill_brandveryweak">#0D4754EB</color>   <!-- rgba(71,84,235,0.05) -->
+    <color name="stroke_inversestrong">#FFFFFF</color>
+    <color name="stroke_brandweaker">#264754EB</color>   <!-- rgba(71,84,235,0.15) -->
+</resources>

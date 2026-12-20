@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Molina widget (molina-flexcard/index.html .widget), Widget 1 default state.
+     RemoteViews only: FrameLayout / LinearLayout / TextView / ImageView / AdapterViewFlipper. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget"
+    android:clipToOutline="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- .widget-top-bar: 16 top, 20 sides, bottom-aligned -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="bottom"
+            android:paddingStart="20dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="20dp">
+
+            <ImageView
+                android:layout_width="68.6dp"
+                android:layout_height="20dp"
+                android:src="@drawable/logo_molina"
+                android:scaleType="fitCenter"
+                android:contentDescription="Molina Healthcare" />
+
+            <TextView
+                android:id="@+id/see_more"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:text="@string/see_more"
+                android:textSize="14sp"
+                android:lineHeight="20sp"
+                android:includeFontPadding="false"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/text_weak" />
+        </LinearLayout>
+
+        <!-- .card-content / .card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="16dp"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:background="@drawable/bg_card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_card_icon">
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_hand_heart"
+                        android:importantForAccessibility="no" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/card_body"
+                    android:textSize="14sp"
+                    android:lineHeight="20sp"
+                    android:includeFontPadding="false"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/text_weak" />
+            </LinearLayout>
+
+            <!-- .btn-tonal -->
+            <TextView
+                android:id="@+id/explore"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:background="@drawable/bg_btn_tonal"
+                android:text="@string/explore_benefits"
+                android:textSize="16sp"
+                android:maxLines="1"
+                android:includeFontPadding="false"
+                android:fontFamily="sans-serif"
+                android:textFontWeight="600"
+                android:textColor="@color/text_brand" />
+        </LinearLayout>
+
+        <!-- .tile-row: 16 top and sides, 8 bottom, 16 gap -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="112dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="8dp"
+            android:orientation="horizontal">
+
+            <!-- Flex Card tile: purses in an AdapterViewFlipper, wallet icon static outside it -->
+            <FrameLayout
+                android:id="@+id/flex_tile"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_tile"
+                android:clipToOutline="true">
+
+                <AdapterViewFlipper
+                    android:id="@+id/purse_flipper"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:autoStart="true"
+                    android:flipInterval="5000"
+                    android:loopViews="true"
+                    android:inAnimation="@animator/purse_in"
+                    android:outAnimation="@animator/purse_out" />
+
+                <FrameLayout
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="12dp"
+                    android:background="@drawable/bg_tile_icon">
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_cardholder"
+                        android:importantForAccessibility="no" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <!-- Call Member Services tile -->
+            <LinearLayout
+                android:id="@+id/call_tile"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="16dp"
+                android:orientation="horizontal"
+                android:padding="12dp"
+                android:background="@drawable/bg_tile"
+                android:contentDescription="Call Member Services">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="60dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical">
+                    <TextView style="@style/TileLine" android:text="@string/call_line1" />
+                    <TextView style="@style/TileLine" android:text="@string/call_line2" />
+                    <TextView style="@style/TileLine" android:text="@string/call_line3" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="@drawable/bg_tile_icon">
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_phone"
+                        android:importantForAccessibility="no" />
+                </FrameLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Extra height (the launcher cell is taller than the design) goes here, so Powered by sits at the bottom -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- .powered-frame: 20 top, 20 left, 16 bottom -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="16dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:contentDescription="Powered by Thrive Mobile">
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/thrive_symbol"
+                android:importantForAccessibility="no" />
+            <ImageView
+                android:layout_width="78.3dp"
+                android:layout_height="18.7dp"
+                android:layout_marginStart="9.6dp"
+                android:src="@drawable/thrive_wordmark"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
