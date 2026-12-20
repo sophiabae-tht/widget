@@ -33,9 +33,9 @@
   --ease: cubic-bezier(0.2, 0, 0, 1);
   /* Up next's colour code (the Simple styles). Two are stand-ins until the Design Library values are pulled:
      each passes 3:1 against the block, as a mark that carries meaning must. */
-  --bar-person: var(--icon-brand);   /* icon/brand: a visit or a call */
-  --bar-medicine: #3f8a1f;           /* stand-in for stroke/successStrong (icon/success is 1.6:1, too light) */
-  --bar-home: #c2417f;               /* stand-in for illo/accentStrong: something arriving at her home */
+  --bar-person: var(--icon-brand);   /* blue, the clinic's colour: a visit or a call */
+  --bar-medicine: #a86708;           /* amber, a prescription bottle's colour: medicine (3.5:1 on the block; a stand-in) */
+  --bar-home: #3f8a1f;               /* green, fresh groceries: something arriving at her home (stand-in for stroke/successStrong; icon/success is 1.6:1) */
   --bar-routine: var(--icon-weak);   /* icon/weak: her own routine, a check-in or a reminder */
 }
 
@@ -220,8 +220,8 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .wg-simple { height: 184px; gap: 14px; }
 .wg-simple .wg-top { flex: 1; min-height: 0; }
 .wg-simple .wg-text { gap: 4px; }
-.wg-simple .wg-title { font-size: 22px; line-height: 28px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.wg-simple .wg-sub { font-size: 16px; line-height: 22px; color: #1f2247cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wg-simple .wg-title { font-size: 22px; line-height: 26px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.wg-simple .wg-sub { font-size: 16px; line-height: 20px; color: #1f2247cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wg-simple .wg-caret { align-self: center; color: var(--text-strong); } /* navy, not grey: a plain caret, but a clear one */
 .wg-simple .wg-next { gap: 10px; min-height: 44px; padding: 10px 12px; border-top: 0; border-radius: 12px; background: var(--fill-weaker); }
 .wg-simple .wg-bar { align-self: stretch; width: 4px; height: auto; min-height: 22px; background: var(--bar-routine); }
@@ -244,10 +244,11 @@ html.full.system-bars .gesture-bar .handle { display: none; }
    At 4×1 the line shows only when the title is one line and the line fits on one. */
 .wg-simple.has-pill { padding: 12px 16px; gap: 8px; }
 .wg-simple.has-pill .wg-title { line-height: 26px; }
-/* 4×2: the words start as far from the top as Up next ends from the bottom (20), Up next a clear group below (24).
-   A two-line subtitle (four lines of words) takes 14 and 16, so it still fits 184. */
-.wg-simple.has-pill:not(.is-1x) { padding: 20px 16px; gap: 24px; }
-.wg-simple.has-pill.sub-2:not(.is-1x) { padding: 14px 16px; gap: 16px; }
+/* 4×2, every Simple style alike, so switching styles moves nothing but the title's line breaks: the words start as far
+   from the top as Up next ends from the bottom (20), Up next a clear group below (24). A two-line subtitle (four lines
+   of words) takes 14 and 16, so it still fits 184. */
+.wg-simple:not(.is-1x) { padding: 20px 16px; gap: 24px; }
+.wg-simple.sub-2:not(.is-1x) { padding: 14px 16px; gap: 16px; }
 .wg-simple.has-pill .wg-sub { line-height: 20px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .wg-simple.is-1x.has-pill .wg-sub { -webkit-line-clamp: 1; }
 .wg-simple.is-1x.has-pill.sub-2 .wg-sub { display: none; }
@@ -267,9 +268,9 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 @property --t { syntax: "<number>"; inherits: true; initial-value: 1; }
 .wg-simple { position: relative; }
 .wg-simple.is-resizing { overflow: hidden; }
-.wg-simple.is-resizing .wg-top { margin-bottom: calc(var(--t) * 58px); }
-.wg-simple.is-resizing .wg-next { position: absolute; left: 16px; right: 16px; bottom: 16px; opacity: clamp(0, calc((var(--t) - 0.5) * 2), 1); }
-.wg-simple.is-resizing.title-2 .wg-sub { max-height: calc(var(--t) * 26px); opacity: var(--t); }
+.wg-simple.is-resizing .wg-top { margin-bottom: calc(var(--t) * 68px); }
+.wg-simple.is-resizing .wg-next { position: absolute; left: 16px; right: 16px; bottom: 20px; opacity: clamp(0, calc((var(--t) - 0.5) * 2), 1); }
+.wg-simple.is-resizing.title-2 .wg-sub { max-height: calc(var(--t) * 24px); opacity: var(--t); }
 .wg-simple.is-settling { transition: height 200ms var(--ease), --t 200ms var(--ease), transform 120ms ease-out; }
 .wg-bar.call { background: var(--icon-brand); }
 .wg-bar.delivery { background: var(--text-warning); }
