@@ -1,5 +1,5 @@
 /* Home page v1 on Android: the studio sketch (tht-demo-studio src/prototypes/home-page-v1) on a Pixel home screen.
-   Page 1 holds the sketch's two Thrive widgets, both "Page 1 now"; page 2 her other apps. Touch & hold a widget (or
+   Page 1 holds the sketch's two Thrive widgets, both "Dec7 Board" (the sketch's "Page 1 now"); page 2 her other apps. Touch & hold a widget (or
    right-click it) for the launcher's popup with the states the sketch offers: the card's style and what it shows, the
    Ask bar's style. The picks go in the link (?card=&show=&bar=, the sketch's own ids), so a link opens on the same look. */
 
@@ -7,28 +7,80 @@
 const DATE_LINE = "Mon Jun 7";
 
 const CONTENTS = [
-  { id: "checkin", name: "Mon · check-in", title: "How are you doing today?", subtitle: "Quick check-in", chip: { text: "2 min" }, action: "Start", icon: "smiley" },
+  { id: "checkin", name: "Mon · check-in", title: "How are you doing today?", subtitle: "Quick check-in", line: "Takes 2 minutes", chip: { text: "2 min" }, action: "Start", icon: "smiley" },
   { id: "susan", name: "Mon · Susan will call", title: "Susan will call you tomorrow", subtitle: "**Tuesday** morning", chip: { initial: "S", label: "Susan" }, next: { when: "Today", title: "Check-in done", kind: "done" }, action: "Details", icon: "phone" },
   { id: "er", name: "Tue · back from the ER", title: "Back home from the ER?", subtitle: "Let’s go over your next steps", next: { when: "Today", title: "ER visit, Riverside Hospital", kind: "visit" }, action: "Talk", icon: "hospital" },
-  { id: "pickup", name: "Tue · pick up medicine", title: "Pick up your new medicine", subtitle: "CenterWell · ready at **4 PM**", chip: { text: "$0" }, next: { when: "Fri", title: "Dr. Lee follow-up", kind: "visit", chip: "10 AM" }, action: "Directions", icon: "pill" },
+  { id: "pickup", name: "Tue · pick up medicine", title: "Pick up your new medicine", subtitle: "Ready at **4 PM** at CenterWell", chip: { text: "$0" }, next: { when: "Fri", title: "Dr. Lee follow-up", kind: "visit", chip: "10 AM" }, action: "Directions", icon: "pill" },
   { id: "drLee", name: "Wed · Dr. Lee on Friday", title: "Dr. Lee on Friday, 10 AM", subtitle: "Your follow-up after the ER", chip: { initial: "L", label: "Dr. Lee" }, next: { when: "Tue", title: "Recovery plan saved", kind: "done" }, action: "Details", icon: "stethoscope" },
   { id: "groceries", name: "Wed · groceries today", title: "Groceries arrive today", subtitle: "Between **6 and 8 PM**", next: { when: "Fri", title: "Dr. Lee follow-up", kind: "visit", chip: "10 AM" }, action: "Track", icon: "van" },
   { id: "kidney", name: "Close · kidney check", title: "Your kidney check is next", subtitle: "Add it to **Friday** with Dr. Lee?", next: { when: "Today", title: "Groceries arrive", kind: "care", chip: "6–8 PM" }, action: "Add it", icon: "calendar-check" },
 ];
 
+/* The Simple card (the default): one rule for every day. On top, the one thing to do now (a verb first, then one
+   short fact: when, where, how long or cost; no midpoints). Under it, Up next: the next thing with a time, today or tomorrow, that the
+   top isn't about; never the past, never done. Every day has one, so the card never stands alone (with nothing
+   else timed, her daily routine: the evening medicine). What earns the top, highest
+   first: a follow-up to something that just happened to her (the ER, 2 days); something with a time today that
+   needs her; a heads-up for tomorrow; a care gap that fits a visit she has; else the morning check-in.
+   Kinds colour the block's bar, a second cue to the words: a person (visit, call) blue; medicine green; something
+   arriving at her home (delivery) the accent; her own routine (routine) grey. Never warning or error colours.
+   action: the word for what a tap does (the Simple/Action and Simple/Destination styles). to: where a tap leaves Thrive
+   for, marked on Simple/Destination: "guide" (Thrive Guide, its logo) or "maps" (directions, a pin). */
+const SIMPLE = {
+  checkin: {
+    en: { action: "Start", title: "How are you feeling today?", line: "Takes 2 minutes", next: { when: "Tomorrow", what: "Call from Susan", kind: "call" } },
+    es: { action: "Empezar", title: "¿Cómo se siente hoy?", line: "Toma 2 minutos", next: { when: "Mañana", what: "Llamada de Susan", kind: "call" } },
+  },
+  susan: {
+    en: { action: "Details", title: "Susan will call you tomorrow", line: "Your care guide", next: { when: "Today 8 PM", what: "Evening medicine", kind: "medicine" } },
+    es: { action: "Detalles", title: "Susan le llamará mañana", line: "Su guía de cuidado", next: { when: "Hoy 8 PM", what: "Medicina de la noche", kind: "medicine" } },
+  },
+  er: {
+    en: { action: "Talk", title: "Let’s go over your ER visit", line: "Your next steps", next: { when: "Today 4 PM", what: "Pick up medicine", kind: "medicine" } },
+    es: { action: "Hablar", title: "Repasemos su visita a urgencias", line: "Sus próximos pasos", next: { when: "Hoy 4 PM", what: "Recoger su medicina", kind: "medicine" } },
+    to: "guide",
+  },
+  pickup: {
+    en: { action: "Directions", title: "Pick up your new medicine", line: "Ready at 4 PM at CenterWell", next: { when: "Fri 10 AM", what: "Dr. Lee visit", kind: "visit" } },
+    es: { action: "Cómo llegar", title: "Recoja su medicina", line: "Lista a las 4 PM en CenterWell", next: { when: "Vie 10 AM", what: "Visita con el Dr. Lee", kind: "visit" } },
+    to: "maps",
+  },
+  drLee: {
+    en: { action: "Details", title: "See Dr. Lee on Friday", line: "At 10 AM", next: { when: "Today 6–8 PM", what: "Groceries arrive", kind: "delivery" } },
+    es: { action: "Detalles", title: "Vea al Dr. Lee el viernes", line: "A las 10 AM", next: { when: "Hoy 6–8 PM", what: "Llegan sus compras", kind: "delivery" } },
+  },
+  groceries: {
+    en: { action: "Track", title: "Your groceries come today", line: "Between 6 and 8 PM", next: { when: "Fri 10 AM", what: "Dr. Lee visit", kind: "visit" } },
+    es: { action: "Ver pedido", title: "Sus compras llegan hoy", line: "Entre 6 y 8 PM", next: { when: "Vie 10 AM", what: "Visita con el Dr. Lee", kind: "visit" } },
+  },
+  kidney: {
+    en: { action: "Add it", title: "Add a kidney check?", line: "At your Friday visit", next: { when: "Today 6–8 PM", what: "Groceries arrive", kind: "delivery" } },
+    es: { action: "Agregar", title: "¿Revisar sus riñones?", line: "En su visita del viernes", next: { when: "Hoy 6–8 PM", what: "Llegan sus compras", kind: "delivery" } },
+  },
+};
+/* The Thrive symbol at the start of the Simple card's title, so a member sees who the card is from (Android shows no app
+   name under a widget). At 4×2 only: 4×1 has no room. */
+const LOGOS = [{ id: "show", name: "Show" }, { id: "hide", name: "Hide" }];
+const LANGS = [
+  { id: "en", name: "English", upNext: "Up next" },
+  { id: "es", name: "Español", upNext: "Después" },
+];
+
 const CARD_STYLES = [
-  { id: "now", name: "Page 1 now", look: "board", summary: "The board’s card: title, subtitle, its chip at the right." },
-  { id: "start", name: "Start button", look: "start", summary: "A blue button saying what it does (Start, Talk, Add it…)." },
-  { id: "caret", name: "Caret", look: "caret", summary: "Just the words and an arrow at the right." },
+  { id: "simple", name: "Simple", look: "simple", trail: "caret", summary: "Now on top, up next under it. One tap. Drag the frame’s bottom dot up for 4×1: only the next best action." },
+  { id: "simple_bold", name: "Simple/Bold", look: "simple", trail: "bold", summary: "Simple with the caret in a round blue button. Resizes as Simple does." },
+  { id: "simple_action", name: "Simple/Action", look: "simple", trail: "action", summary: "Simple with the tap’s word in place of the caret: Start, Talk, Directions… Resizes as Simple does." },
+  { id: "simple_destination", name: "Simple/Destination", look: "simple", trail: "dest", summary: "Simple/Action plus a mark when a tap leaves Thrive: Thrive Guide’s logo, a pin for directions. Resizes as Simple does." },
+  { id: "now", name: "Dec7 Board", look: "board", summary: "The board’s card: title, subtitle, its chip at the right." },
   { id: "icon", name: "Icon and arrow", look: "icon", summary: "A soft icon at the left, an arrow at the right." },
   { id: "slim", name: "Slim", look: "slim", summary: "One line in a pill the bar’s shape, so the bar leads." },
-  { id: "widget", name: "Gemini-style", look: "widget", summary: "Gemini’s widget shape: logo and date on top, an icon and the words centred." },
+  { id: "widget", name: "Gemini-style", look: "widget", summary: "Gemini’s widget shape: logo and date on top, an icon and the words centred, the tap’s word in a button under them. Only the next best action." },
 ];
 
 const BAR_STYLES = [
-  { id: "now", name: "Page 1 now", voice: "board", orb: true, summary: "The board’s bar: orb, turning prompts, a bare waveform." },
+  { id: "now", name: "Dec7 Board", voice: "board", orb: true, summary: "The board’s bar: Thrive Guide’s logo, turning prompts, a bare waveform." },
   { id: "filled", name: "Filled voice", voice: "filled", orb: true, summary: "The waveform white in a solid brand-blue circle." },
-  { id: "no-orb", name: "No orb", voice: "board", orb: false, summary: "Page 1 now without the orb: words, then the waveform." },
+  { id: "no-orb", name: "No logo", voice: "board", orb: false, summary: "Dec7 Board without Thrive Guide’s logo: words, then the waveform." },
   { id: "pill", name: "Talk pill", voice: "pill", orb: true, summary: "A brand-blue pill: the waveform and the word “Talk”." },
   { id: "talk", name: "Tap to talk", voice: "talk", orb: true, summary: "Tapping the bar starts talking; a keyboard at its end to type." },
 ];
@@ -71,12 +123,16 @@ const state = {
   card: byId(CARD_STYLES, params.get("card")),
   show: byId(CONTENTS, params.get("show")),
   bar: byId(BAR_STYLES, params.get("bar") ?? params.get("version")),
+  lang: byId(LANGS, params.get("lang")),
+  logo: byId(LOGOS, params.get("logo")),
+  size: params.get("size") === "1" ? 1 : 2, // the Simple card's rows: 2 (4×2, with Up next) or 1 (4×1)
 };
 function saveToLink() {
   const url = new URL(location.href);
-  for (const [key, v, def] of [["card", state.card, CARD_STYLES[0]], ["show", state.show, CONTENTS[0]], ["bar", state.bar, BAR_STYLES[0]]]) {
+  for (const [key, v, def] of [["card", state.card, CARD_STYLES[0]], ["show", state.show, CONTENTS[0]], ["bar", state.bar, BAR_STYLES[0]], ["lang", state.lang, LANGS[0]], ["logo", state.logo, LOGOS[0]]]) {
     if (v === def) url.searchParams.delete(key); else url.searchParams.set(key, v.id);
   }
+  if (state.size === 2) url.searchParams.delete("size"); else url.searchParams.set("size", "1");
   url.searchParams.delete("version");
   history.replaceState(null, "", url);
 }
@@ -87,8 +143,9 @@ const icon = (name, cls = "") => `<span class="ic ${cls}" style="--i:url(assets/
 /* A subtitle with its **marked** words in navy, the rest grey (the board's Emphasis) */
 const emphasis = (text) => esc(text).replace(/\*\*(.+?)\*\*/g, '<b class="em">$1</b>');
 const plain = (text) => text.replace(/\*\*/g, "");
-/* The subtitle with a short chip's words added ("Quick check-in · 2 min"), where the style has no room for the chip */
-const withChip = (c) => (c.chip && "text" in c.chip ? `${c.subtitle} · ${c.chip.text}` : c.subtitle);
+/* The second line where the style has no room for the chip: one short fact, no midpoints (its own line when the
+   chip carried the fact: "Takes 2 minutes" for the check-in's "2 min") */
+const withChip = (c) => c.line ?? c.subtitle;
 
 function chipHTML(chip) {
   return "initial" in chip
@@ -105,24 +162,44 @@ function nextHTML(n) {
   </span>`;
 }
 
+/* The Simple card, in the picked language: now on top, Up next under it (or nothing). At 4×1, only the top. */
+function simpleHTML(c, size = state.size) {
+  const day = SIMPLE[c.id], t = day[state.lang.id], n = size === 2 ? t.next : null, trail = state.card.trail ?? "caret";
+  const pill = trail === "action" || trail === "dest";
+  const label = esc(`${t.title}${/[.?!]$/.test(t.title) ? "" : "."} ${t.line}.${pill ? ` ${t.action}.` : ""}${n ? ` ${state.lang.upNext}: ${n.when}, ${n.what}.` : ""}`);
+  // What says a tap goes somewhere: the caret, the caret in a circle, or the tap's word (with where it goes)
+  const mark = trail === "dest" && day.to === "guide" ? '<img class="wg-act-orb" src="assets/thrive-guide.svg" alt="" />'
+    : trail === "dest" && day.to === "maps" ? icon("map-pin-fill", "wg-act-ic") : "";
+  const end = trail === "bold" ? `<span class="wg-btn is-icon" aria-hidden="true">${icon("caret-right")}</span>`
+    : pill ? `<span class="wg-btn" aria-hidden="true">${mark}${esc(t.action)}</span>`
+    : icon("caret-right", "wg-caret");
+  const logo = size === 2 && state.logo.id === "show";
+  return `<button type="button" class="wg wg-card wg-simple${size === 1 ? " is-1x" : ""}${pill ? " has-pill" : ""}${logo ? " has-logo" : ""}" lang="${state.lang.id}" aria-label="${logo ? "Thrive. " : ""}${label}">
+    <span class="wg-top"><span class="wg-text"><span class="wg-title">${logo ? '<img class="wg-logo" src="assets/thrive-symbol.svg" alt="" />' : ""}${esc(t.title)}</span><span class="wg-sub">${esc(t.line)}</span></span>${end}</span>
+    ${n ? `<span class="wg-next"><span class="wg-bar ${n.kind}" aria-hidden="true"></span><span class="wg-when">${esc(n.when)}</span><span class="wg-what">${esc(n.what)}</span></span>` : ""}
+  </button>`;
+}
+
 function cardHTML(look, c) {
+  if (look === "simple") return simpleHTML(c);
   const label = esc(`${c.title}${/[.?!]$/.test(c.title) ? "" : "."} ${plain(withChip(c))}${c.next ? `. ${c.next.when}: ${c.next.title}${c.next.chip ? `, ${c.next.chip}` : ""}` : ""}`);
   if (look === "slim") {
     const end = c.chip && "text" in c.chip ? chipHTML(c.chip) : icon("caret-right", "ic-20 wg-caret");
     return `<button type="button" class="wg wg-card wg-slim" aria-label="${label}">${icon(c.icon, "ic-20")}<span class="wg-slim-title">${esc(c.title)}</span>${end}</button>`;
   }
   if (look === "widget") {
-    return `<button type="button" class="wg wg-card wg-tall${c.next ? " has-next" : ""}" aria-label="${label}">
+    // Only the next best action: no block under it. The tap's word in the shared button, under the words.
+    const label = esc(`${c.title}${/[.?!]$/.test(c.title) ? "" : "."} ${plain(withChip(c))}. ${c.action}.`);
+    return `<button type="button" class="wg wg-card wg-tall" aria-label="${label}">
       <span class="wg-tall-top"><img src="assets/thrive-symbol.svg" alt="" /><span class="wg-tall-date">${DATE_LINE.replace(/^\w+ /, "")}</span></span>
       <span class="wg-tall-main">${icon(`${c.icon}-fill`)}<span class="wg-title">${esc(c.title)}</span><span class="wg-sub">${emphasis(withChip(c))}</span></span>
-      ${c.next ? nextHTML(c.next) : ""}
+      <span class="wg-btn wg-tall-btn" aria-hidden="true">${esc(c.action)}</span>
     </button>`;
   }
   const lead = look === "icon" ? `<span class="wg-lead">${icon(c.icon)}</span>` : "";
   // The board keeps its chip at the right (else an arrow); the other styles fold a short chip into the subtitle
   const subtitle = look === "board" ? c.subtitle : withChip(c);
-  const trailing = look === "start" ? `<span class="wg-start" aria-hidden="true">${esc(c.action)}</span>`
-    : look === "board" && c.chip ? chipHTML(c.chip)
+  const trailing = look === "board" && c.chip ? chipHTML(c.chip)
     : icon("caret-right", "wg-caret");
   return `<button type="button" class="wg wg-card" aria-label="${label}">
     <span class="wg-top">${lead}<span class="wg-text"><span class="wg-title">${esc(c.title)}</span><span class="wg-sub">${emphasis(subtitle)}</span></span>${trailing}</span>
@@ -130,7 +207,7 @@ function cardHTML(look, c) {
   </button>`;
 }
 
-const ORB = '<img class="wg-orb" src="assets/orb.png" alt="" />';
+const ORB = '<img class="wg-orb" src="assets/thrive-guide.svg" alt="" />'; // Thrive Guide's logo (Figma guideSymbol/primary)
 function askHTML(bar) {
   if (bar.voice === "talk") {
     return `<div class="wg wg-ask">
@@ -162,8 +239,26 @@ for (const [key, host] of Object.entries(hosts)) {
   host.setAttribute("aria-label", `${WIDGET_NAMES[key]} widget. Touch and hold to change it.`);
 }
 
+/* A two-line title has no room for the line under it at 4×1; beside a word button, a line that needs two lines
+   shows only at 4×2. At 4×2 a card with a one-line title hugs its words: the launcher's cell stays 4×2 (a widget
+   can't change its rows), the card sits at its top and the rest of the cell is see-through. */
+function markTitleLines() {
+  const card = hosts.card.querySelector(".wg-simple");
+  if (!card) return;
+  card.classList.toggle("title-2", card.querySelector(".wg-title").offsetHeight > 40);
+  card.classList.toggle("sub-2", card.querySelector(".wg-sub").scrollHeight > 30);
+  card.classList.toggle("hug", !card.classList.contains("is-1x") && !card.classList.contains("title-2"));
+}
+/* The cell: what the launcher gives the widget, whatever the card inside draws */
+function setCell() {
+  const simple = state.card.look === "simple";
+  hosts.card.style.height = simple ? `${SIZE_H[state.size]}px` : "";
+}
 function render() {
   hosts.card.innerHTML = cardHTML(state.card.look, state.show);
+  hosts.card.classList.toggle("resizable", state.card.look === "simple");
+  markTitleLines();
+  setCell();
   hosts.ask.innerHTML = askHTML(state.bar);
   renderNow();
 }
@@ -266,7 +361,7 @@ const popup = document.getElementById("lpPopup");
 let press = null;      // { host, timer, x, y }
 let heldKey = null;
 let hintsShown = 0;
-const popupOpen = () => !popup.hidden;
+const popupOpen = () => heldKey !== null; // held: the frame is up (the popup goes while the frame is dragged)
 
 function cancelPress() {
   if (!press) return;
@@ -309,7 +404,9 @@ function popupHTML(key) {
   if (key === "card") {
     return `<div class="lp-head"><img src="assets/thrive-symbol.svg" alt="" /><span class="lp-title" id="lpTitle">Next best action</span><span class="lp-hint">Thrive</span></div>
       <div class="lp-group"><span class="lp-label">Style</span>${chipsHTML({ key: "card", label: "Style" }, CARD_STYLES, state.card)}<p class="lp-summary">${esc(state.card.summary)}</p></div>
-      <div class="lp-group"><span class="lp-label">Card shows</span>${chipsHTML({ key: "show", label: "Card shows" }, CONTENTS, state.show)}<p class="lp-summary">${esc(state.show.name.split(" · ")[0])}: “${esc(state.show.title)}”</p></div>`;
+      <div class="lp-group"><span class="lp-label">Card shows</span>${chipsHTML({ key: "show", label: "Card shows" }, CONTENTS, state.show)}<p class="lp-summary">${esc(state.show.name.split(" · ")[0])}: “${esc(state.card.look === "simple" ? SIMPLE[state.show.id][state.lang.id].title : state.show.title)}”</p></div>
+      <div class="lp-group"><span class="lp-label">Thrive logo</span>${chipsHTML({ key: "logo", label: "Thrive logo" }, LOGOS, state.logo)}<p class="lp-summary">${state.card.look === "simple" ? "Before the title, at 4×2. 4×1 has no room for it." : "Only the Simple styles have it; Gemini-style always shows it."}</p></div>
+      <div class="lp-group"><span class="lp-label">Language</span>${chipsHTML({ key: "lang", label: "Language" }, LANGS, state.lang)}${state.card.look === "simple" ? "" : '<p class="lp-summary">Only the Simple styles are in Spanish so far.</p>'}</div>`;
   }
   return `<div class="lp-head"><img src="assets/thrive-symbol.svg" alt="" /><span class="lp-title" id="lpTitle">Ask bar</span><span class="lp-hint">Thrive</span></div>
     <div class="lp-group"><span class="lp-label">Style</span>${chipsHTML({ key: "bar", label: "Style" }, BAR_STYLES, state.bar)}<p class="lp-summary">${esc(state.bar.summary)}</p></div>`;
@@ -343,18 +440,134 @@ function openPopup(key) {
   scrim.hidden = false;
   popup.hidden = false;
   placePopup();
+  placeDots();
   popup.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
 }
 function closePopup() {
-  if (!popupOpen()) return;
+  if (!popupOpen() || resize) return;
   popup.hidden = true;
   scrim.hidden = true;
   hosts[heldKey]?.classList.remove("is-held");
   heldKey = null;
+  placeDots();
   returnFocus?.focus({ preventScroll: true });
 }
 scrim.addEventListener("pointerdown", (e) => { e.preventDefault(); closePopup(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePopup(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closePopup();
+  // Keyboard: with the card held, up and down arrows pick its size
+  if (heldKey === "card" && hosts.card.classList.contains("resizable") && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+    e.preventDefault();
+    const size = e.key === "ArrowUp" ? 1 : 2;
+    if (size !== state.size) { state.size = size; saveToLink(); render(); placePopup(); placeDots(); }
+  }
+});
+
+/* ---------- Resize the Simple card: drag the frame's top or bottom dot ----------
+   As a launcher's frame: the card follows the finger, then settles on whole rows, 4×2 (Up next) or 4×1 (only the
+   next best action). The bottom dot shrinks and grows it; the top dot only shrinks it, since the clock's row above
+   is taken. The popup goes while dragging, as the launcher's does; the frame stays till a tap outside. */
+const SIZE_H = { 1: 88, 2: 176 };
+let resize = null; // { id, edge, y0, h0, h, card, dot }
+const rsDots = [document.getElementById("rsTop"), document.getElementById("rsBottom")];
+/* The dots' targets sit on the frame's drawn dots, 5px outside the frame's top (the card's top) and the cell's bottom */
+function placeDots() {
+  const show = heldKey === "card" && hosts.card.classList.contains("resizable");
+  rsDots.forEach((d) => (d.hidden = !show));
+  if (!show) return;
+  const s = phoneScale(), pr = phone.getBoundingClientRect(), cr = hosts.card.querySelector(".wg").getBoundingClientRect(), hr = hosts.card.getBoundingClientRect();
+  const x = (cr.left + cr.width / 2 - pr.left) / s;
+  rsDots[0].style.setProperty("--x", `${x}px`); rsDots[0].style.setProperty("--y", `${(cr.top - pr.top) / s - 5}px`);
+  rsDots[1].style.setProperty("--x", `${x}px`); rsDots[1].style.setProperty("--y", `${(hr.bottom - pr.top) / s + 5}px`);
+}
+/* h runs from 4×1 (88) to the card's full 4×2 height (176, or less when it hugs a one-line title). A bottom drag
+   takes the cell (and the Ask bar under it) along in step; a top drag keeps the cell and lets the card's top go. */
+function setLive(r, h) {
+  const t = Math.max(0, Math.min(1, (h - SIZE_H[1]) / (r.full - SIZE_H[1])));
+  r.card.style.height = `${h}px`;
+  r.card.style.setProperty("--t", t.toFixed(3));
+  if (r.edge === "top") hosts.card.style.setProperty("--ft", `${r.h0 - h}px`);
+  else hosts.card.style.height = `${h <= r.full ? SIZE_H[1] + t * (SIZE_H[2] - SIZE_H[1]) : SIZE_H[2] + (h - r.full)}px`;
+  placeDots();
+}
+function startResize(e, edge) {
+  if (resize) return;
+  popup.hidden = true;
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch {} // (a pointer the page didn't see go down can't be captured)
+  hosts.card.innerHTML = simpleHTML(state.show, 2); // the whole card, so Up next can fade in as it grows
+  markTitleLines();
+  const card = hosts.card.querySelector(".wg-simple");
+  const full = card.getBoundingClientRect().height / phoneScale(); // its 4×2 height: 176, or less when it hugs
+  const h0 = state.size === 2 ? full : SIZE_H[1];
+  card.classList.add("is-resizing");
+  if (edge === "top") hosts.card.classList.add("from-top");
+  resize = { id: e.pointerId, edge, y0: e.clientY, h0, h: h0, card, full };
+  setLive(resize, h0);
+  navigator.vibrate?.(5);
+}
+function moveResize(e) {
+  if (!resize || e.pointerId !== resize.id) return;
+  const dy = (e.clientY - resize.y0) / phoneScale();
+  let h = resize.edge === "bottom" ? resize.h0 + dy : resize.h0 - dy;
+  const max = resize.edge === "top" ? resize.h0 : resize.full, min = SIZE_H[1];
+  // Past a size it gives a little, then stops
+  if (h > max) h = max + Math.min(12, (h - max) * 0.2);
+  if (h < min) h = min - Math.min(12, (min - h) * 0.2);
+  resize.h = h;
+  setLive(resize, h);
+}
+/* Slide things from where they were to where a change puts them */
+function flip(els, change) {
+  const before = els.map((el) => el.getBoundingClientRect().top);
+  change();
+  const s = phoneScale();
+  els.forEach((el, i) => {
+    const d = (before[i] - el.getBoundingClientRect().top) / s;
+    if (Math.abs(d) < 0.5) return;
+    el.style.transition = "none";
+    el.style.translate = `0 ${d}px`;
+    el.getBoundingClientRect();
+    el.style.transition = "translate 240ms var(--ease)";
+    el.style.translate = "0 0";
+    setTimeout(() => { el.style.transition = ""; el.style.translate = ""; }, 260);
+  });
+}
+function endResize(e) {
+  if (!resize || e.pointerId !== resize.id) return;
+  const r = resize;
+  resize = null;
+  const size = r.h > (SIZE_H[1] + r.full) / 2 ? 2 : 1;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    const apply = () => {
+      hosts.card.style.removeProperty("--ft");
+      hosts.card.classList.remove("is-settling");
+      hosts.card.classList.remove("from-top");
+      state.size = size;
+      saveToLink();
+      render();
+      placeDots();
+    };
+    // From the top, the card had kept its row: now it and the Ask bar move up together
+    if (r.edge === "top") flip([hosts.card, hosts.ask], apply); else apply();
+  };
+  r.card.classList.add("is-settling");
+  hosts.card.classList.add("is-settling");
+  const to = size === 2 ? r.full : SIZE_H[1];
+  setLive(r, to);
+  if (Math.abs(r.h - to) < 1) finish();
+  else { r.card.addEventListener("transitionend", (ev) => { if (ev.propertyName === "height") finish(); }); setTimeout(finish, 260); }
+  if (size !== state.size) navigator.vibrate?.(8);
+}
+for (const dot of rsDots) {
+  dot.addEventListener("pointerdown", (e) => { e.preventDefault(); startResize(e, dot.dataset.edge); });
+  dot.addEventListener("pointermove", moveResize);
+  dot.addEventListener("pointerup", endResize);
+  dot.addEventListener("pointercancel", endResize);
+  dot.addEventListener("click", (e) => e.preventDefault());
+}
 popup.addEventListener("click", (e) => {
   const chip = e.target.closest(".lp-chip");
   if (!chip) return;
@@ -362,6 +575,8 @@ popup.addEventListener("click", (e) => {
   if (group === "card") state.card = byId(CARD_STYLES, id);
   if (group === "show") state.show = byId(CONTENTS, id);
   if (group === "bar") state.bar = byId(BAR_STYLES, id);
+  if (group === "lang") state.lang = byId(LANGS, id);
+  if (group === "logo") state.logo = byId(LOGOS, id);
   saveToLink();
   render();
   // Keep it open to try another; redraw its picks and move it if the widget changed height
@@ -370,18 +585,22 @@ popup.addEventListener("click", (e) => {
   popup.scrollTop = scroll;
   popup.querySelector(`.lp-chip[data-group="${group}"][data-id="${id}"]`)?.focus({ preventScroll: true });
   placePopup();
+  placeDots();
 });
 
-/* ---------- The notes: what's showing, and back to Page 1 now ---------- */
+/* ---------- The notes: what's showing, and back to the defaults ---------- */
 function renderNow() {
   document.getElementById("nowList").innerHTML = `
     <dt>Card style</dt><dd>${esc(state.card.name)}</dd>
     <dt>Card shows</dt><dd>${esc(state.show.name)}</dd>
+    <dt>Language</dt><dd>${esc(state.lang.name)}</dd>
+    <dt>Thrive logo</dt><dd>${state.card.look !== "simple" ? "Only on the Simple styles" : state.logo.id === "show" ? (state.size === 2 ? "Shown, before the title" : "Shown at 4×2 (not at 4×1)") : "Hidden"}</dd>
+    <dt>Card size</dt><dd>${state.card.look !== "simple" ? "4×2 (only the Simple styles resize)" : state.size === 1 ? "4×1, only the next best action" : "4×2, with Up next"}</dd>
     <dt>Ask bar</dt><dd>${esc(state.bar.name)}</dd>`;
 }
 document.getElementById("resetStates").addEventListener("click", () => {
   closePopup();
-  Object.assign(state, { card: CARD_STYLES[0], show: CONTENTS[0], bar: BAR_STYLES[0] });
+  Object.assign(state, { card: CARD_STYLES[0], show: CONTENTS[0], bar: BAR_STYLES[0], lang: LANGS[0], logo: LOGOS[0], size: 2 });
   saveToLink();
   render();
 });
@@ -411,6 +630,7 @@ function fitDevice() {
     }
   }
   placePopup();
+  placeDots();
 }
 addEventListener("resize", () => requestAnimationFrame(fitDevice));
 
@@ -425,5 +645,6 @@ document.getElementById("openMobileView").addEventListener("click", () => window
 document.getElementById("shareMobileView").addEventListener("click", () => window.shareMobileView?.({ mobile: linkWith(true), project: linkWith(false) }));
 
 render();
+document.fonts?.ready.then(markTitleLines); // the title's lines, once its font is in
 goTo(0);
 fitDevice();

@@ -17,7 +17,7 @@
   <title>Home page v1 · Android</title>
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 <body>
   <main class="stage">
@@ -78,13 +78,16 @@
       <!-- Touch & hold a widget: the launcher's popup with the widget's states -->
       <div class="lp-scrim" id="lpScrim" hidden></div>
       <div class="lp-popup" id="lpPopup" role="dialog" aria-modal="true" aria-labelledby="lpTitle" hidden></div>
+      <!-- The held card's resize dots (the Simple card only): real targets, over the popup, so a finger always finds them -->
+      <button type="button" class="rs-dot" id="rsTop" data-edge="top" aria-label="Resize the card from the top (or use the up and down arrows)" hidden></button>
+      <button type="button" class="rs-dot" id="rsBottom" data-edge="bottom" aria-label="Resize the card from the bottom (or use the up and down arrows)" hidden></button>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>
     </div>
 
     <aside class="notes">
       <h1>Home page v1 · Android</h1>
-      <p class="notes-sub">The studio sketch&rsquo;s page 1 (DES-106) on an Android home screen, both widgets in their &ldquo;Page 1 now&rdquo; state. Android Large 360×800.</p>
+      <p class="notes-sub">The studio sketch&rsquo;s page 1 (DES-106) on an Android home screen: the next best action card in its new Simple style, the Ask bar as on the Dec7 Board. Android Large 360×800.</p>
       <div class="full-actions">
         <button class="btn" id="openMobileView" type="button">Open mobile view (full screen)</button>
         <button class="btn" id="shareMobileView" type="button">Copy link</button>
@@ -92,25 +95,37 @@
 
       <h2 class="notes-h2">Try it</h2>
       <ul>
-        <li><b>Touch &amp; hold a widget</b> (or right-click it) to pick its state: the card&rsquo;s style and what it shows, the Ask bar&rsquo;s style.</li>
+        <li><b>Touch &amp; hold a widget</b> (or right-click it) to pick its state: the card&rsquo;s style, what it shows and its language (English or Spanish), the Ask bar&rsquo;s style.</li>
+        <li><b>Three ways to say what a tap does</b>, each a Simple style: <b>Simple/Bold</b> (the caret in a round blue button), <b>Simple/Action</b> (the tap&rsquo;s word: Start, Talk, Directions…) and <b>Simple/Destination</b> (the word, plus Thrive Guide&rsquo;s logo or a pin when a tap leaves Thrive for Thrive Guide or directions).</li>
+        <li><b>Resize the card</b> (the Simple styles only): touch &amp; hold it, then drag the frame&rsquo;s bottom dot up to 4×1, just the next best action, or down again to 4×2 with Up next. With a keyboard: hold it, then the up and down arrows.</li>
         <li><b>Swipe sideways</b> (or tap the dots) for page 2, her other apps.</li>
         <li>The picked states go in the link, so a shared link opens on the same look.</li>
+      </ul>
+
+      <h2 class="notes-h2">How the card picks what to show</h2>
+      <ul>
+        <li><b>On top: the one thing to do now.</b> A verb first, then one short fact under it: when, where, how long or the cost. No midpoints: one fact, not a list.</li>
+        <li><b>Under it: Up next.</b> The next thing with a time, today or tomorrow, that the top isn&rsquo;t about. Never the past, never something done. Every day has one, so the card never stands alone: with nothing else timed, it&rsquo;s her daily routine (the evening medicine).</li>
+        <li><b>Up next&rsquo;s colour says what kind of thing it is:</b> <span class="kind-sw" style="background:var(--bar-person)"></span>blue, a person (a visit or a call); <span class="kind-sw" style="background:var(--bar-medicine)"></span>green, medicine; <span class="kind-sw" style="background:var(--bar-home)"></span>the accent, something arriving at her home (groceries, a meal, a ride); <span class="kind-sw" style="background:var(--bar-routine)"></span>grey, her own routine (a check-in, a reminder). The colour only backs up the words, and Up next never uses warning or error colours. The green and the accent are stand-ins until the Design Library&rsquo;s stroke/successStrong and illo/accentStrong values are pulled.</li>
+        <li><b>What earns the top</b>, highest first: a follow-up to something that just happened (the ER, for 2 days); something with a time today; a heads-up for tomorrow; a care gap that fits a visit she has; else the morning check-in.</li>
+        <li><b>Done:</b> the next thing moves up to the top; the done one doesn&rsquo;t stay in the block.</li>
+        <li><b>Two sizes, the same every day.</b> 4×2 (two of the launcher&rsquo;s six rows): the title stops at 2 lines, the line under it at 1, then Up next. 4×1 (one row): only the next best action, the title up to 2 lines and the line under it only when the title fits on one.</li>
       </ul>
 
       <h2 class="notes-h2">Showing now</h2>
       <dl class="now" id="nowList"></dl>
       <div class="full-actions">
-        <button class="btn" id="resetStates" type="button">Back to Page 1 now</button>
+        <button class="btn" id="resetStates" type="button">Back to the defaults</button>
       </div>
 
       <h2 class="notes-h2">Drawn as real Android widgets</h2>
-      <p class="notes-android"><i>Android</i>The system font (Roboto), no blur and no shadows: the sketch&rsquo;s frosted glass becomes a solid gradient drawable. Each card style is its own RemoteViews layout; the whole card is one setOnClickPendingIntent().</p>
-      <p class="notes-android"><i>Android</i>Ask bar: Thrive Guide&rsquo;s orb is a still ImageView (a widget can&rsquo;t run the live WebGL orb). The turning prompts are an AdapterViewFlipper with fade animators. Two PendingIntents: the words open chat, the voice end starts a voice session.</p>
+      <p class="notes-android"><i>Android</i>The system font (Roboto), no blur and no shadows: the sketch&rsquo;s frosted glass becomes a solid gradient drawable. Each card style is its own RemoteViews layout; the whole card is one setOnClickPendingIntent(). Simple is the easiest of them: two TextViews and an arrow ImageView, and the Up next row (a bar View and two TextViews) set to GONE when there&rsquo;s nothing coming. It starts at targetCellWidth 4, targetCellHeight 2, with resizeMode vertical down to one row (minResizeHeight), and maxLines 2 on the title and 1 on the line under it. Android 12&rsquo;s responsive layouts (a RemoteViews for each size) swap in the 4×1 layout, with no Up next row, when it&rsquo;s one row tall. The other card styles and the Ask bar don&rsquo;t resize.</p>
+      <p class="notes-android"><i>Android</i>Ask bar: Thrive Guide&rsquo;s logo is a vector drawable (ImageView). The turning prompts are an AdapterViewFlipper with fade animators. Two PendingIntents: the words open chat, the voice end starts a voice session.</p>
       <p class="notes-android"><i>Android</i>The long-press popup is the launcher&rsquo;s, not the widget&rsquo;s: on a phone these states would be the widget&rsquo;s configuration activity (android:configure, reconfigurable).</p>
     </aside>
   </main>
   <script src="fullscreen-guide.js?v=4"></script>
   <script src="mobile-view-share.js?v=3"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=27"></script>
 </body>
 </html>

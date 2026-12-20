@@ -31,6 +31,12 @@
   --launcher-surface: #f3f2fb;
   --launcher-surface-high: #e6e6f6;
   --ease: cubic-bezier(0.2, 0, 0, 1);
+  /* Up next's colour code (the Simple styles). Two are stand-ins until the Design Library values are pulled:
+     each passes 3:1 against the block, as a mark that carries meaning must. */
+  --bar-person: var(--icon-brand);   /* icon/brand: a visit or a call */
+  --bar-medicine: #3f8a1f;           /* stand-in for stroke/successStrong (icon/success is 1.6:1, too light) */
+  --bar-home: #c2417f;               /* stand-in for illo/accentStrong: something arriving at her home */
+  --bar-routine: var(--icon-weak);   /* icon/weak: her own routine, a check-in or a reminder */
 }
 
 * { box-sizing: border-box; }
@@ -152,14 +158,16 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .widget-host:focus-visible { box-shadow: 0 0 0 2px var(--fill-brand-strong); }
 .widget-host.is-pressing { transform: scale(0.98); }
 .widget-host.is-held { z-index: 6; transform: scale(1.02); }
-/* Held: the launcher's resize frame round it, a dot in the middle of each side */
-.widget-host.is-held::before { content: ""; position: absolute; inset: -6px; border: 2px solid #fff; border-radius: 30px; pointer-events: none; }
-.widget-host.is-held::after { content: ""; position: absolute; inset: -10px; pointer-events: none;
+/* Held: the launcher's frame round it. Only a widget that resizes gets its dots: the Simple card, top and bottom
+   (it resizes up and down only). --ft moves the frame's top with the card's while its top dot is dragged. */
+.widget-host.is-held::before { content: ""; position: absolute; inset: calc(var(--ft, 0px) - 6px) -6px -6px; border: 2px solid #fff; border-radius: 30px; pointer-events: none; }
+.widget-host.resizable.is-held::after { content: ""; position: absolute; inset: calc(var(--ft, 0px) - 10px) -10px -10px; pointer-events: none;
   background:
     radial-gradient(circle, #fff 4.5px, transparent 5px) center top / 10px 10px no-repeat,
-    radial-gradient(circle, #fff 4.5px, transparent 5px) center bottom / 10px 10px no-repeat,
-    radial-gradient(circle, #fff 4.5px, transparent 5px) left center / 10px 10px no-repeat,
-    radial-gradient(circle, #fff 4.5px, transparent 5px) right center / 10px 10px no-repeat; }
+    radial-gradient(circle, #fff 4.5px, transparent 5px) center bottom / 10px 10px no-repeat; }
+/* Resizing from the top: the card keeps its row while it shrinks into the bottom of it */
+.widget-host.is-settling { transition: transform 220ms var(--ease), height 200ms var(--ease); }
+.widget-host.from-top { padding-top: var(--ft, 0px); } /* a top drag: the cell stays, the card's top comes down */
 
 .wg { display: flex; width: 100%; font-family: var(--font-widget); color: var(--text-strong); text-align: left; -webkit-font-smoothing: antialiased; }
 .wg .em { font-weight: inherit; color: var(--text-strong); }
@@ -174,7 +182,6 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .wg-avatar { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--fill-brand-weaker); color: var(--text-brand); font-size: 16px; font-weight: 500; }
 .wg-lead { flex: none; align-self: flex-start; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--fill-brand-weaker); color: var(--icon-brand); }
 .wg-caret { flex: none; color: var(--icon-weak); }
-.wg-start { flex: none; padding: 8px 16px; border-radius: 999px; background: var(--fill-brand-strong); color: #fff; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; }
 
 /* Its second line, past a rule: when, a bar in its colour, then the item in a soft field */
 .wg-next { display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--stroke-weaker); text-align: left; }
@@ -189,6 +196,63 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .wg-field-chip { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--fill-weaker); color: var(--text-weak); font-size: 13px; line-height: 18px; font-weight: 500; }
 .wg-check { color: var(--icon-success); margin-right: 4px; }
 
+/* Simple (the default): now on top, Up next under it as a block quote. Bigger type and navy line 2 (the review's
+   contrast note), one arrow, no chips. The block: a bar coloured by kind, its when then its what, on one line. */
+/* One size every day, as a launcher widget is: 4×2 (two of the launcher's 99dp rows, less its padding). The top
+   text sits in the middle of the room above Up next, or of the whole card when nothing is coming. The title stops at
+   2 lines and line 2 at 1, so no day can outgrow it. */
+.wg-simple { height: 176px; gap: 14px; }
+.wg-simple .wg-top { flex: 1; min-height: 0; }
+.wg-simple .wg-text { gap: 4px; }
+.wg-simple .wg-title { font-size: 22px; line-height: 28px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.wg-simple .wg-sub { font-size: 16px; line-height: 22px; color: #1f2247cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wg-simple .wg-caret { align-self: center; color: var(--text-strong); } /* navy, not grey: a plain caret, but a clear one */
+.wg-simple .wg-next { gap: 10px; min-height: 44px; padding: 10px 12px; border-top: 0; border-radius: 12px; background: var(--fill-weaker); }
+.wg-simple .wg-bar { align-self: stretch; width: 4px; height: auto; min-height: 22px; background: var(--bar-routine); }
+/* The colour is a second cue only: the words always say what it is. Never warning or error colours: Up next is calm. */
+.wg-simple .wg-bar.visit, .wg-simple .wg-bar.call { background: var(--bar-person); }
+.wg-simple .wg-bar.medicine { background: var(--bar-medicine); }
+.wg-simple .wg-bar.delivery { background: var(--bar-home); }
+.wg-simple .wg-bar.routine { background: var(--bar-routine); }
+.wg-simple .wg-when { min-width: 0; font-size: 16px; line-height: 22px; font-weight: 500; color: var(--text-strong); white-space: nowrap; }
+.wg-simple .wg-what { flex: 1; min-width: 0; font-size: 16px; line-height: 22px; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* One button for every style that has one (Simple/Bold, /Action, /Destination, Gemini-style): solid brand blue, lighter
+   at the top, with a soft ring. A widget can draw all of it (a layer-list: a stroke for the ring, a gradient fill), which
+   it can't a shadow. It sits in the middle of the words beside it. */
+.wg-btn { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; min-width: 40px; padding: 0 16px; border-radius: 999px;
+  background: linear-gradient(180deg, #4f5cef, #3d4ad9); color: #fff; box-shadow: 0 0 0 3px #4754eb2e; font-size: 16px; line-height: 22px; font-weight: 500; white-space: nowrap; }
+.wg-btn.is-icon { width: 40px; padding: 0; } /* Simple/Bold: the caret alone */
+.wg-btn .wg-act-orb { width: 24px; height: 24px; margin-left: -8px; } /* Thrive Guide's logo */
+.wg-btn .wg-act-ic { width: 18px; height: 18px; margin-left: -4px; } /* directions */
+/* Beside a word button the words have a narrower column, so the title and the line under it may each take 2 lines.
+   To fit 2 + 2 in 4×2, a word-button card sits a little tighter: 12px padding, 8px to Up next, 26px and 20px lines.
+   At 4×1 the line shows only when the title is one line and the line fits on one. */
+.wg-simple.has-pill { padding: 12px 16px; gap: 8px; }
+.wg-simple.has-pill .wg-title { line-height: 26px; }
+.wg-simple.has-pill .wg-sub { line-height: 20px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.wg-simple.is-1x.has-pill .wg-sub { -webkit-line-clamp: 1; }
+.wg-simple.is-1x.has-pill.sub-2 .wg-sub { display: none; }
+.wg-simple.has-pill.is-resizing .wg-top { margin-bottom: calc(var(--t) * 52px); }
+.wg-simple.has-pill.is-resizing .wg-next { bottom: 12px; }
+.wg-simple.has-pill.is-resizing.title-2 .wg-sub { max-height: calc(var(--t) * 44px); }
+/* 4×1 (dragged to one row): only the next best action. The line under the title shows only when the title fits on one. */
+.wg-simple.is-1x { height: 88px; }
+.wg-simple.hug { height: auto; } /* 4×2 with a one-line title: the card hugs its words at the top of its cell */
+/* The Thrive symbol before the title, on its first line: the caret or button stays centred on the words */
+.wg-logo { display: inline-block; width: 20px; height: 20px; margin-right: 8px; vertical-align: -2px; }
+.wg-simple.is-resizing .wg-logo { opacity: clamp(0, calc((var(--t) - 0.5) * 2), 1); }
+.wg-simple.is-1x.title-2 .wg-sub { display: none; }
+/* While its frame is dragged: --t runs 0 (4×1) to 1 (4×2); Up next fades in over the second half */
+@property --t { syntax: "<number>"; inherits: true; initial-value: 1; }
+.wg-simple { position: relative; }
+.wg-simple.is-resizing { overflow: hidden; }
+.wg-simple.is-resizing .wg-top { margin-bottom: calc(var(--t) * 58px); }
+.wg-simple.is-resizing .wg-next { position: absolute; left: 16px; right: 16px; bottom: 16px; opacity: clamp(0, calc((var(--t) - 0.5) * 2), 1); }
+.wg-simple.is-resizing.title-2 .wg-sub { max-height: calc(var(--t) * 26px); opacity: var(--t); }
+.wg-simple.is-settling { transition: height 200ms var(--ease), --t 200ms var(--ease), transform 120ms ease-out; }
+.wg-bar.call { background: var(--icon-brand); }
+.wg-bar.delivery { background: var(--text-warning); }
+
 /* Slim: one line, the Ask bar's height and roundness */
 .wg-card.wg-slim { flex-direction: row; align-items: center; gap: 12px; height: 56px; padding: 0 12px 0 16px; border-radius: 28px; }
 .wg-slim .ic { color: var(--icon-brand); }
@@ -197,20 +261,20 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .wg-slim .wg-caret { color: var(--icon-weak); }
 
 /* Gemini-style: a tall tile, logo and date along the top, the icon and words centred */
-.wg-card.wg-tall { position: relative; justify-content: center; gap: 8px; min-height: 153px; padding: 28px 20px; text-align: center; }
-.wg-tall.has-next { gap: 16px; padding-bottom: 16px; }
+.wg-card.wg-tall { position: relative; justify-content: center; align-items: center; gap: 8px; min-height: 153px; padding: 36px 20px 14px; text-align: center; }
 .wg-tall-top { position: absolute; top: 16px; left: 20px; right: 20px; display: flex; align-items: center; justify-content: space-between; }
 .wg-tall-top img { width: 20px; height: 20px; }
 .wg-tall-date { font-size: 14px; line-height: 20px; color: var(--text-weak); }
-.wg-tall-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding-top: 8px; }
-.wg-tall-main .ic { width: 28px; height: 28px; color: var(--icon-brand); }
+.wg-tall-main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.wg-tall-main .ic { width: 24px; height: 24px; color: var(--icon-brand); }
 .wg-tall .wg-sub { margin-top: -4px; font-size: 14px; line-height: 20px; }
+.wg-tall-btn { margin-top: 2px; }
 
-/* The Ask bar: Thrive Guide's orb (a still image), the turning words, the voice end */
+/* The Ask bar: Thrive Guide's logo, the turning words, the voice end */
 .wg-ask { align-items: center; gap: 8px; height: 56px; padding: 0 8px 0 16px; border-radius: 28px; background: #fffffff5; }
 .wg-ask.no-orb { padding-left: 20px; }
 .wg-ask-open { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 12px; text-align: left; }
-.wg-orb { flex: none; width: 36px; height: 36px; margin: -2px; border-radius: 50%; }
+.wg-orb { flex: none; width: 32px; height: 32px; }
 .wg-turning { flex: 1; min-width: 0; overflow: hidden; font-size: 16px; line-height: 22px; color: var(--text-weaker); }
 .wg-turning span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity 250ms ease-out, transform 250ms ease-out; }
 .wg-turning span.out { opacity: 0; transform: translateY(-6px); }
@@ -228,7 +292,7 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .widget-host:not(.is-held) .wg-card:active, .wg-ask-open:active, .wg-talk:active { transform: scale(0.97); }
 
 /* ---------- Touch & hold: the launcher's popup ---------- */
-.lp-scrim { position: absolute; inset: 0; z-index: 25; background: transparent; animation: fade 160ms ease-out both; }
+.lp-scrim { position: absolute; inset: 0; z-index: 25; background: transparent; animation: fade 160ms ease-out both; touch-action: none; } /* a finger on the frame's dots drags them, never scrolls */
 .lp-popup {
   position: absolute; z-index: 26; left: 16px; right: 16px; top: var(--top, 200px);
   display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 14px;
@@ -238,6 +302,10 @@ html.full.system-bars .gesture-bar .handle { display: none; }
   max-height: var(--max-h, calc(100% - 24px)); overflow-y: auto; overscroll-behavior: contain;
 }
 .lp-popup[hidden], .lp-scrim[hidden] { display: none; }
+/* Over the frame's dots: a 48px target each, drawn by the frame itself */
+.rs-dot { position: absolute; z-index: 27; left: var(--x, 50%); top: var(--y, 0px); width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: transparent; touch-action: none; cursor: ns-resize; }
+.rs-dot[hidden] { display: none; }
+.rs-dot:focus-visible { box-shadow: 0 0 0 2px var(--fill-brand-strong); }
 .lp-head { display: flex; align-items: center; gap: 10px; }
 .lp-head img { width: 24px; height: 24px; }
 .lp-title { flex: 1; font-size: 16px; line-height: 22px; font-weight: 500; }
@@ -258,3 +326,6 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 @keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
 .lp-chip:focus-visible { outline: 2px solid var(--fill-brand-strong); outline-offset: 1px; }
+
+/* The notes panel: a swatch beside each colour in the Up next code */
+.kind-sw { display: inline-block; width: 4px; height: 14px; margin: 0 5px -2px 2px; border-radius: 2px; }
