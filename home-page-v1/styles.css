@@ -232,7 +232,7 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .wg-simple .wg-bar.routine { background: var(--bar-routine); }
 .wg-simple .wg-when { min-width: 0; font-size: 16px; line-height: 22px; font-weight: 500; color: var(--text-strong); white-space: nowrap; }
 .wg-simple .wg-what { flex: 1; min-width: 0; font-size: 16px; line-height: 22px; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* One button for every style that has one (Simple/Bold, /Action, /Destination, Gemini-style): solid brand blue, lighter
+/* One button for every style that has one (Simple/Bold, /Action, Gemini-style): solid brand blue, lighter
    at the top, no ring. A widget draws it as a gradient drawable. It sits in the middle of the words beside it. */
 .wg-btn { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; min-width: 40px; padding: 0 16px; border-radius: 999px;
   background: linear-gradient(180deg, #4f5cef, #3d4ad9); color: #fff; font-size: 16px; line-height: 22px; font-weight: 500; white-space: nowrap; }
@@ -244,11 +244,17 @@ html.full.system-bars .gesture-bar .handle { display: none; }
    At 4×1 the line shows only when the title is one line and the line fits on one. */
 .wg-simple.has-pill { padding: 12px 16px; gap: 8px; }
 .wg-simple.has-pill .wg-title { line-height: 26px; }
+/* 4×2: the words start as far from the top as Up next ends from the bottom (20), Up next a clear group below (24).
+   A two-line subtitle (four lines of words) takes 14 and 16, so it still fits 184. */
+.wg-simple.has-pill:not(.is-1x) { padding: 20px 16px; gap: 24px; }
+.wg-simple.has-pill.sub-2:not(.is-1x) { padding: 14px 16px; gap: 16px; }
 .wg-simple.has-pill .wg-sub { line-height: 20px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .wg-simple.is-1x.has-pill .wg-sub { -webkit-line-clamp: 1; }
 .wg-simple.is-1x.has-pill.sub-2 .wg-sub { display: none; }
-.wg-simple.has-pill.is-resizing .wg-top { margin-bottom: calc(var(--t) * 52px); }
-.wg-simple.has-pill.is-resizing .wg-next { bottom: 12px; }
+.wg-simple.has-pill.is-resizing .wg-top { margin-bottom: calc(var(--t) * 68px); }
+.wg-simple.has-pill.is-resizing .wg-next { bottom: 20px; }
+.wg-simple.has-pill.sub-2.is-resizing .wg-top { margin-bottom: calc(var(--t) * 60px); }
+.wg-simple.has-pill.sub-2.is-resizing .wg-next { bottom: 14px; }
 .wg-simple.has-pill.is-resizing.title-2 .wg-sub { max-height: calc(var(--t) * 44px); }
 /* 4×1 (dragged to one row): only the next best action. The line under the title shows only when the title fits on one. */
 .wg-simple.is-1x { height: 87px; }
@@ -357,7 +363,10 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .ask-row { flex: none; display: flex; gap: 13px; align-items: flex-start; }
 .ask-row > .widget-host { flex: 1; min-width: 0; }
 .ask-row.is-half > .widget-host { flex: none; width: 157px; } /* two columns */
-.ask-row.is-1row .ask-apps .app:nth-child(n + 3) { display: none; } /* 2×1: one row of apps beside it */
+.ask-row.is-half.is-1row .ask-apps .app:nth-child(n + 3) { display: none; } /* 2×1: one row of apps beside it */
+.ask-row.is-1col > .widget-host { flex: none; width: 72px; } /* one column */
+.ask-row.is-1col .ask-apps { grid-template-columns: repeat(3, 72px); }
+.ask-row.is-1col .ask-apps .app:nth-child(n + 4) { display: none; } /* 1×1: three apps beside it */
 .ask-apps { flex: none; display: grid; grid-template-columns: repeat(2, 72px); column-gap: 13px; grid-auto-rows: 87px; row-gap: 10px; } /* the other two columns, two rows */
 .ask-apps[hidden] { display: none; }
 /* 16 all round, 12 between: the pill keeps the bar's 42, the buttons take the rest of the cells (98 tall) */
@@ -400,3 +409,21 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .wg-slim-row .wg-slim-title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .wg-card.wg-slim-2.no-next { justify-content: center; gap: 12px; }
 .wg-slim-more { padding: 0 20px; text-align: left; }
+/* 1×1: voice only. The tile fills its cell; the talk button is the bar's, grown to an app icon's size, the word under it */
+.wg-voice { flex-direction: column; align-items: center; justify-content: flex-start; gap: 9px; height: 87px; padding: 6px 0 0; /* as an app: the button where its icon is, the word on its name's line */ border-radius: 24px; background: #fffffff5; }
+.wg-voice-btn { position: relative; flex: none; width: 53px; height: 53px; }
+.wg-voice-btn > img { display: block; width: 53px; height: 53px; }
+/* the badge: the bar's talk button, small, ringed in the tile's white so it reads apart from the logo */
+.wg-voice-badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(180deg, #4f5cef, #3d4ad9); color: #fff; box-shadow: 0 0 0 2px #fff; }
+.wg-voice-badge .ic { width: 14px; height: 14px; }
+.wg-voice-word { font-size: 13px; line-height: 16px; font-weight: 500; color: var(--text-strong); }
+.widget-host:not(.is-held) .wg-voice:active .wg-voice-btn { transform: scale(0.94); }
+/* 2×1: the tile fills both cells (157 × 87), the bar's white, the widgets' corners */
+/* Everything 17 in from every edge: the stack (logo over "Ask") is as tall as the talk button, so their tops and bottoms meet */
+.wg-ask-tile { align-items: center; gap: 8px; height: 87px; padding: 0 17px; border-radius: 24px; background: #fffffff5; }
+.wg-ask-tile-open { flex: 1; min-width: 0; height: 53px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; }
+.wg-ask-tile-open .wg-orb { width: 28px; height: 28px; }
+.wg-ask-tile-word { font-size: 16px; line-height: 20px; font-weight: 500; color: var(--text-strong); }
+.wg-ask-tile-talk { flex: none; display: grid; place-items: center; width: 53px; height: 53px; border-radius: 50%; background: linear-gradient(180deg, #4f5cef, #3d4ad9); color: #fff; }
+.wg-ask-tile-talk .ic { width: 26px; height: 26px; }
+.widget-host:not(.is-held) .wg-ask-tile-talk:active, .widget-host:not(.is-held) .wg-ask-tile-open:active { transform: scale(0.95); }
