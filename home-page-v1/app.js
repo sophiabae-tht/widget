@@ -16,7 +16,7 @@ const CONTENTS = [
   { id: "kidney", name: "Close · kidney check", title: "Your kidney check is next", subtitle: "Add it to **Friday** with Dr. Lee?", next: { when: "Today", title: "Groceries arrive", kind: "care", chip: "6–8 PM" }, action: "Add it", icon: "calendar-check" },
 ];
 
-/* The Simple card (the default): one rule for every day. On top, the one thing to do now (a verb first, then one
+/* The Simple card (Simple/Bold the default): one rule for every day. On top, the one thing to do now (a verb first, then one
    short fact: when, where, how long or cost; no midpoints). Under it, Up next: the next thing with a time, today or tomorrow, that the
    top isn't about; never the past, never done. Every day has one, so the card never stands alone (with nothing
    else timed, her daily routine: the evening medicine). What earns the top, highest
@@ -67,14 +67,14 @@ const LANGS = [
 ];
 
 const CARD_STYLES = [
+  { id: "simple_bold", name: "Simple/Bold", look: "simple", trail: "bold", summary: "Simple with the caret in a round blue button. Resizes as Simple does." }, // the default
   { id: "simple", name: "Simple", look: "simple", trail: "caret", summary: "Now on top, up next under it. One tap. Drag the frame’s bottom dot up for 4×1: only the next best action." },
-  { id: "simple_bold", name: "Simple/Bold", look: "simple", trail: "bold", summary: "Simple with the caret in a round blue button. Resizes as Simple does." },
   { id: "simple_action", name: "Simple/Action", look: "simple", trail: "action", summary: "Simple with the tap’s word in place of the caret: Start, Talk, Directions… Resizes as Simple does." },
   { id: "simple_destination", name: "Simple/Destination", look: "simple", trail: "dest", summary: "Simple/Action plus a mark when a tap leaves Thrive: Thrive Guide’s logo, a pin for directions. Resizes as Simple does." },
-  { id: "now", name: "Dec7 Board", look: "board", summary: "The board’s card: title, subtitle, its chip at the right." },
-  { id: "icon", name: "Icon and arrow", look: "icon", summary: "A soft icon at the left, an arrow at the right." },
-  { id: "slim", name: "Slim", look: "slim", summary: "One line in a pill the bar’s shape, so the bar leads." },
-  { id: "widget", name: "Gemini-style", look: "widget", summary: "Gemini’s widget shape: logo and date on top, an icon and the words centred, the tap’s word in a button under them. Only the next best action." },
+  { id: "now", name: "Dec7 Board", look: "board", summary: "The board’s card: title, subtitle, its chip at the right. Resizes: 4×2 with Up next, 4×1 without." },
+  { id: "icon", name: "Icon and arrow", look: "icon", summary: "A soft icon at the left, an arrow at the right. Resizes: 4×2 with Up next, 4×1 without." },
+  { id: "slim", name: "Slim", look: "slim", summary: "One line in a pill the bar’s shape, so the bar leads. At 4×2, Up next under the pill." },
+  { id: "widget", name: "Gemini-style", look: "widget", summary: "Gemini’s widget shape: logo and date on top, an icon and the words centred, the tap’s word in a button under them. Only the next best action. At 4×1, all in one row." },
 ];
 
 const BAR_STYLES = [
@@ -83,6 +83,23 @@ const BAR_STYLES = [
   { id: "no-orb", name: "No logo", voice: "board", orb: false, summary: "Dec7 Board without Thrive Guide’s logo: words, then the waveform." },
   { id: "pill", name: "Talk pill", voice: "pill", orb: true, summary: "A brand-blue pill: the waveform and the word “Talk”." },
   { id: "talk", name: "Tap to talk", voice: "talk", orb: true, summary: "Tapping the bar starts talking; a keyboard at its end to type." },
+  { id: "buttons", name: "Buttons", voice: "buttons", words: "ask", summary: "Thrive Guide’s Ask pill with round buttons under it: ideas, say it, a photo, talk. At 4×1 just the bar, say-it and talk at its end." },
+  { id: "buttons_prompts", name: "Buttons/Prompts", voice: "buttons", words: "turning", summary: "Buttons, with the pill’s words turning through things to ask (just “Ask” at 2×2, where they’d be cut)." },
+];
+/* Every Ask style resizes. 4×1: just the bar (each style's own; the Buttons styles' with say-it and talk at its end).
+   4×2: the pill (with the style's words), then all four buttons. 2×2: half the row, the pill and say-it and talk;
+   four apps fill the other half. */
+const ASK_SIZES = [
+  { id: "4x1", name: "4×1", cols: 4, rows: 1 },
+  { id: "4x2", name: "4×2", cols: 4, rows: 2 },
+  { id: "2x2", name: "2×2", cols: 2, rows: 2 },
+  { id: "2x1", name: "2×1", cols: 2, rows: 1 }, // half the bar: the logo, "Ask" and talk; two apps beside it
+];
+const ASK_BUTTONS = [
+  { id: "ideas", icon: "sparkle", label: "Ideas: things to ask" },
+  { id: "say", icon: "microphone", label: "Say your question" },
+  { id: "photo", icon: "camera", label: "Ask about a photo" },
+  { id: "talk", icon: "waveform", label: "Talk to Thrive Guide" },
 ];
 
 const ASKS = ["Ask me anything", "What should I make for dinner?", "When is my next visit?", "What does lisinopril do?"];
@@ -100,7 +117,7 @@ const DOCK = [
   { name: "Phone", src: EMU("phone") },
   { name: "Messages", src: EMU("messages") },
   { name: "Chrome", src: EMU("chrome") },
-  { name: "Thrive Mobile", src: EMU("thrive") },
+  { name: "Thrive Mobile", thrive: true }, // the Thrive symbol filling the icon (the emulator's crop had a purple ring round it)
 ];
 const PAGE_2 = [
   { name: "MyHumana", src: "assets/apps/myhumana.webp", fit: "zoom" },
@@ -125,11 +142,12 @@ const state = {
   bar: byId(BAR_STYLES, params.get("bar") ?? params.get("version")),
   lang: byId(LANGS, params.get("lang")),
   logo: byId(LOGOS, params.get("logo")),
+  askSize: byId(ASK_SIZES, params.get("asksize")),
   size: params.get("size") === "1" ? 1 : 2, // the Simple card's rows: 2 (4×2, with Up next) or 1 (4×1)
 };
 function saveToLink() {
   const url = new URL(location.href);
-  for (const [key, v, def] of [["card", state.card, CARD_STYLES[0]], ["show", state.show, CONTENTS[0]], ["bar", state.bar, BAR_STYLES[0]], ["lang", state.lang, LANGS[0]], ["logo", state.logo, LOGOS[0]]]) {
+  for (const [key, v, def] of [["card", state.card, CARD_STYLES[0]], ["show", state.show, CONTENTS[0]], ["bar", state.bar, BAR_STYLES[0]], ["lang", state.lang, LANGS[0]], ["logo", state.logo, LOGOS[0]], ["asksize", state.askSize, ASK_SIZES[0]]]) {
     if (v === def) url.searchParams.delete(key); else url.searchParams.set(key, v.id);
   }
   if (state.size === 2) url.searchParams.delete("size"); else url.searchParams.set("size", "1");
@@ -180,17 +198,24 @@ function simpleHTML(c, size = state.size) {
   </button>`;
 }
 
-function cardHTML(look, c) {
+/* Every style resizes, 4×1 and 4×2, and lays itself out for the size it's at: at 4×1 only the next best action (one
+   line of title, one of subtitle; Gemini-style in a row), at 4×2 everything it has (Up next, Gemini-style's header). */
+function cardHTML(look, c, size = state.size) {
   if (look === "simple") return simpleHTML(c);
+  const one = size === 1, sz = one ? " is-1x" : "";
   const label = esc(`${c.title}${/[.?!]$/.test(c.title) ? "" : "."} ${plain(withChip(c))}${c.next ? `. ${c.next.when}: ${c.next.title}${c.next.chip ? `, ${c.next.chip}` : ""}` : ""}`);
   if (look === "slim") {
-    const end = c.chip && "text" in c.chip ? chipHTML(c.chip) : icon("caret-right", "ic-20 wg-caret");
-    return `<button type="button" class="wg wg-card wg-slim" aria-label="${label}">${icon(c.icon, "ic-20")}<span class="wg-slim-title">${esc(c.title)}</span>${end}</button>`;
+    // (at 4×2 with no Up next the subtitle says what the chip would, so the pill keeps its arrow)
+    const end = c.chip && "text" in c.chip && (one || c.next) ? chipHTML(c.chip) : icon("caret-right", "ic-20 wg-caret");
+    const row = `${icon(c.icon, "ic-20")}<span class="wg-slim-title">${esc(c.title)}</span>${end}`;
+    // 4×2: the same line in its pill, Up next under it
+    if (!one) return `<button type="button" class="wg wg-card wg-slim-2${c.next ? "" : " no-next"}" aria-label="${label}"><span class="wg-slim wg-slim-row">${row}</span>${c.next ? nextHTML(c.next) : `<span class="wg-sub wg-slim-more">${emphasis(withChip(c))}</span>`}</button>`; // no Up next: its subtitle, so the card isn't half empty
+    return `<button type="button" class="wg wg-card wg-slim" aria-label="${label}">${row}</button>`;
   }
   if (look === "widget") {
     // Only the next best action: no block under it. The tap's word in the shared button, under the words.
     const label = esc(`${c.title}${/[.?!]$/.test(c.title) ? "" : "."} ${plain(withChip(c))}. ${c.action}.`);
-    return `<button type="button" class="wg wg-card wg-tall" aria-label="${label}">
+    return `<button type="button" class="wg wg-card wg-tall${sz}" aria-label="${label}">
       <span class="wg-tall-top"><img src="assets/thrive-symbol.svg" alt="" /><span class="wg-tall-date">${DATE_LINE.replace(/^\w+ /, "")}</span></span>
       <span class="wg-tall-main">${icon(`${c.icon}-fill`)}<span class="wg-title">${esc(c.title)}</span><span class="wg-sub">${emphasis(withChip(c))}</span></span>
       <span class="wg-btn wg-tall-btn" aria-hidden="true">${esc(c.action)}</span>
@@ -201,14 +226,24 @@ function cardHTML(look, c) {
   const subtitle = look === "board" ? c.subtitle : withChip(c);
   const trailing = look === "board" && c.chip ? chipHTML(c.chip)
     : icon("caret-right", "wg-caret");
-  return `<button type="button" class="wg wg-card" aria-label="${label}">
+  return `<button type="button" class="wg wg-card${sz}" aria-label="${label}">
     <span class="wg-top">${lead}<span class="wg-text"><span class="wg-title">${esc(c.title)}</span><span class="wg-sub">${emphasis(subtitle)}</span></span>${trailing}</span>
-    ${c.next ? nextHTML(c.next) : ""}
+    ${c.next && !one ? nextHTML(c.next) : ""}
   </button>`;
 }
 
-const ORB = '<img class="wg-orb" src="assets/thrive-guide.svg" alt="" />'; // Thrive Guide's logo (Figma guideSymbol/primary)
+const ORB = '<img class="wg-orb" src="assets/thrive-guide.svg" alt="" />';
+const ORB_STRONG = '<img class="wg-orb" src="assets/thrive-guide-strong.svg" alt="" />'; // the Ask pill's (purple): the stronger logo, so it holds on the tint // Thrive Guide's logo (Figma guideSymbol/primary)
+/* 2×1, every style: the bar at half width. Too narrow for prompts or two buttons: the logo, "Ask", talk. */
+function askHalfHTML() {
+  return `<div class="wg wg-ask wg-ask-half">
+    <button type="button" class="wg-ask-open" aria-label="Ask Thrive Guide">${ORB}<span class="wg-ab-word" aria-hidden="true">Ask</span></button>
+    <button type="button" class="wg-talk" aria-label="Talk to Thrive Guide">${icon("waveform")}</button>
+  </div>`;
+}
 function askHTML(bar) {
+  if (state.askSize.id === "2x1") return askHalfHTML();
+  if (bar.voice === "buttons" || state.askSize.rows === 2) return askButtonsHTML(bar, state.askSize);
   if (bar.voice === "talk") {
     return `<div class="wg wg-ask">
       <button type="button" class="wg-ask-open" aria-label="Talk to Thrive Guide">${ORB}<span class="wg-talk-words">Tap to talk</span>${icon("waveform", "wg-talk-wave")}</button>
@@ -220,6 +255,22 @@ function askHTML(bar) {
   return `<div class="wg wg-ask${bar.orb ? "" : " no-orb"}">
     <button type="button" class="wg-ask-open" aria-label="Ask me anything">${bar.orb ? ORB : ""}<span class="wg-turning" aria-hidden="true"><span>${esc(ASKS[turnAt])}</span></span></button>
     <button type="button" class="wg-talk${bar.voice === "filled" ? " filled" : bar.voice === "pill" ? " pill" : ""}" aria-label="Talk to Thrive Guide">${end}</button>
+  </div>`;
+}
+
+function askButtonsHTML(bar, size) {
+  const turning = (bar.words ?? "turning") === "turning" && size.id !== "2x2"; // the bar styles keep their turning prompts when bigger
+  const words = turning ? `<span class="wg-turning" aria-hidden="true"><span>${esc(ASKS[turnAt])}</span></span>` : '<span class="wg-ab-word" aria-hidden="true">Ask</span>';
+  const btn = (b, cls) => `<button type="button" class="${cls}" aria-label="${b.label}">${icon(b.icon)}</button>`;
+  const two = ASK_BUTTONS.filter((b) => b.id === "say" || b.id === "talk");
+  if (size.rows === 1) {
+    return `<div class="wg wg-ask wg-ab-bar">
+      <button type="button" class="wg-ask-open" aria-label="Ask Thrive Guide">${ORB}${words}</button>${two.map((b) => btn(b, "wg-talk")).join("")}
+    </div>`;
+  }
+  return `<div class="wg wg-ab is-${size.id}">
+    <button type="button" class="wg-ab-pill" aria-label="Ask Thrive Guide">${size.id === "4x2" ? ORB : ORB_STRONG}${words}</button>
+    <span class="wg-ab-row">${(size.cols === 4 ? ASK_BUTTONS : two).map((b) => btn(b, "wg-ab-btn")).join("")}</span>
   </div>`;
 }
 
@@ -243,6 +294,9 @@ for (const [key, host] of Object.entries(hosts)) {
    shows only at 4×2. At 4×2 a card with a one-line title hugs its words: the launcher's cell stays 4×2 (a widget
    can't change its rows), the card sits at its top and the rest of the cell is see-through. */
 function markTitleLines() {
+  // The older styles at 4×1: a title that needs two lines gets them, and the subtitle steps aside (as Simple's does)
+  const old = hosts.card.querySelector(".wg-card.is-1x:not(.wg-simple)");
+  if (old) { const t = old.querySelector(".wg-title"); old.classList.toggle("title-2", t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5); }
   const card = hosts.card.querySelector(".wg-simple");
   if (!card) return;
   card.classList.toggle("title-2", card.querySelector(".wg-title").offsetHeight > 40);
@@ -250,21 +304,41 @@ function markTitleLines() {
   card.classList.toggle("hug", !card.classList.contains("is-1x") && !card.classList.contains("title-2"));
 }
 /* The cell: what the launcher gives the widget, whatever the card inside draws */
+/* Widgets take whole cells of the launcher's grid: n rows are 87n + 10(n − 1). Every style is 4×1 or 4×2 and fills it. */
+const spanH = (rows) => 87 * rows + 10 * (rows - 1);
 function setCell() {
-  const simple = state.card.look === "simple";
-  hosts.card.style.height = simple ? `${SIZE_H[state.size]}px` : "";
+  if (state.card.look === "simple") { hosts.card.style.height = `${SIZE_H[state.size]}px`; return; }
+  const h = `${SIZE_H[state.size]}px`;
+  hosts.card.style.height = h;
+  const wg = hosts.card.querySelector(".wg");
+  if (wg) wg.style.height = h; // and the card fills them, edge to edge as a widget should
+}
+/* The Ask widget, and its row: at 2×2 it takes half and four apps fill the rest */
+const askRow = document.getElementById("askRow"), askApps = document.getElementById("askApps");
+function renderAsk() {
+  hosts.ask.innerHTML = askHTML(state.bar);
+  hosts.ask.style.height = `${ASK_H[state.askSize.rows]}px`; // its cells; at 4×1 the bar sits in the middle of its row
+  const buttons = true, sz = state.askSize; // every style resizes
+  hosts.ask.classList.toggle("resizable-ask", buttons);
+  hosts.ask.classList.toggle("rs-v", buttons);
+  hosts.ask.classList.toggle("rs-h", buttons);
+  askRow.classList.toggle("is-half", sz.cols === 2); // half the row: apps in the other two columns (two at 2×1, four at 2×2)
+  askRow.classList.toggle("is-1row", sz.rows === 1);
+  askApps.hidden = sz.cols !== 2;
 }
 function render() {
   hosts.card.innerHTML = cardHTML(state.card.look, state.show);
-  hosts.card.classList.toggle("resizable", state.card.look === "simple");
+  hosts.card.classList.toggle("resizable", true); // every style
+  hosts.card.classList.toggle("jumps", state.card.look !== "simple"); // the older styles jump between sizes as the frame passes halfway
   markTitleLines();
   setCell();
-  hosts.ask.innerHTML = askHTML(state.bar);
+  renderAsk();
   renderNow();
 }
 document.getElementById("appRow").innerHTML = APP_ROW.map(appHTML).join("");
 document.getElementById("dock").innerHTML = DOCK.map((a) => appHTML(a).replace(/<span class="app-name">.*?<\/span>/, "")).join("");
 document.getElementById("appGrid").innerHTML = PAGE_2.map(appHTML).join("");
+document.getElementById("askApps").innerHTML = ["MyHumana", "CenterWell", "Calendar", "Contacts"].map((n) => appHTML(PAGE_2.find((a) => a.name === n))).join("");
 
 /* The Ask bar's words turn in place, a soft fade each time (the board's), as an AdapterViewFlipper would */
 const TURN_MS = 3200;
@@ -409,7 +483,8 @@ function popupHTML(key) {
       <div class="lp-group"><span class="lp-label">Language</span>${chipsHTML({ key: "lang", label: "Language" }, LANGS, state.lang)}${state.card.look === "simple" ? "" : '<p class="lp-summary">Only the Simple styles are in Spanish so far.</p>'}</div>`;
   }
   return `<div class="lp-head"><img src="assets/thrive-symbol.svg" alt="" /><span class="lp-title" id="lpTitle">Ask bar</span><span class="lp-hint">Thrive</span></div>
-    <div class="lp-group"><span class="lp-label">Style</span>${chipsHTML({ key: "bar", label: "Style" }, BAR_STYLES, state.bar)}<p class="lp-summary">${esc(state.bar.summary)}</p></div>`;
+    <div class="lp-group"><span class="lp-label">Style</span>${chipsHTML({ key: "bar", label: "Style" }, BAR_STYLES, state.bar)}<p class="lp-summary">${esc(state.bar.summary)}</p></div>
+    ${true ? `<div class="lp-group"><span class="lp-label">Size</span>${chipsHTML({ key: "asksize", label: "Size" }, ASK_SIZES, state.askSize)}<p class="lp-summary">Or drag the frame’s dots: the bottom one for 1 or 2 rows, the side one for 4 or 2 wide, the corner both.</p></div>` : ""}`;
 }
 
 /* Under the widget when there's room, else over it; in the phone's own (unscaled) pixels */
@@ -444,7 +519,7 @@ function openPopup(key) {
   popup.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
 }
 function closePopup() {
-  if (!popupOpen() || resize) return;
+  if (!popupOpen() || resize || askRs) return;
   popup.hidden = true;
   scrim.hidden = true;
   hosts[heldKey]?.classList.remove("is-held");
@@ -461,26 +536,45 @@ document.addEventListener("keydown", (e) => {
     const size = e.key === "ArrowUp" ? 1 : 2;
     if (size !== state.size) { state.size = size; saveToLink(); render(); placePopup(); placeDots(); }
   }
+  // With the Ask widget held (a Buttons style): up 4×1, down 4×2, left 2×2, right 4 wide again
+  if (heldKey === "ask" && e.key.startsWith("Arrow")) {
+    const { cols, rows } = state.askSize, to = { ArrowUp: `${cols}x1`, ArrowDown: `${cols}x2`, ArrowLeft: `2x${rows}`, ArrowRight: `4x${rows}` }[e.key];
+    if (to && to !== state.askSize.id) { e.preventDefault(); state.askSize = byId(ASK_SIZES, to); saveToLink(); renderAsk(); renderNow(); placePopup(); placeDots(); }
+  }
 });
 
 /* ---------- Resize the Simple card: drag the frame's top or bottom dot ----------
    As a launcher's frame: the card follows the finger, then settles on whole rows, 4×2 (Up next) or 4×1 (only the
    next best action). The bottom dot shrinks and grows it; the top dot only shrinks it, since the clock's row above
    is taken. The popup goes while dragging, as the launcher's does; the frame stays till a tap outside. */
-const SIZE_H = { 1: 88, 2: 176 };
+const SIZE_H = { 1: 87, 2: 184 }; // one and two of the launcher's rows
 let resize = null; // { id, edge, y0, h0, h, card, dot }
 const rsDots = [document.getElementById("rsTop"), document.getElementById("rsBottom")];
 /* The dots' targets sit on the frame's drawn dots, 5px outside the frame's top (the card's top) and the cell's bottom */
+/* In the Prototypes app: keep Android's back gesture off the shown dots (the side and corner ones sit by the screen's
+   edge, where a drag would otherwise leave the app), as a launcher does for its resize frame */
+let excluded = "[]";
+function excludeGestures() {
+  if (!window.ThriveViewer) return;
+  const rects = [...document.querySelectorAll(".rs-dot")].filter((d) => !d.hidden).map((d) => {
+    const r = d.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height };
+  });
+  const json = JSON.stringify(rects);
+  if (json !== excluded) { excluded = json; window.ThriveViewer.exclude(json); }
+}
 function placeDots() {
+  placeAskDots();
   const show = heldKey === "card" && hosts.card.classList.contains("resizable");
   rsDots.forEach((d) => (d.hidden = !show));
   if (!show) return;
   const s = phoneScale(), pr = phone.getBoundingClientRect(), cr = hosts.card.querySelector(".wg").getBoundingClientRect(), hr = hosts.card.getBoundingClientRect();
   const x = (cr.left + cr.width / 2 - pr.left) / s;
   rsDots[0].style.setProperty("--x", `${x}px`); rsDots[0].style.setProperty("--y", `${(cr.top - pr.top) / s - 5}px`);
-  rsDots[1].style.setProperty("--x", `${x}px`); rsDots[1].style.setProperty("--y", `${(hr.bottom - pr.top) / s + 5}px`);
+  const fb = parseFloat(hosts.card.style.getPropertyValue("--fb")) || 0;
+  rsDots[1].style.setProperty("--x", `${x}px`); rsDots[1].style.setProperty("--y", `${(hr.bottom - pr.top) / s + fb + 5}px`);
+  rsDots[0].hidden = hosts.card.classList.contains("jumps"); // the older styles: the bottom dot only
 }
-/* h runs from 4×1 (88) to the card's full 4×2 height (176, or less when it hugs a one-line title). A bottom drag
+/* h runs from 4×1 (87) to the card's full 4×2 height (184, or less when it hugs a one-line title). A bottom drag
    takes the cell (and the Ask bar under it) along in step; a top drag keeps the cell and lets the card's top go. */
 function setLive(r, h) {
   const t = Math.max(0, Math.min(1, (h - SIZE_H[1]) / (r.full - SIZE_H[1])));
@@ -494,10 +588,16 @@ function startResize(e, edge) {
   if (resize) return;
   popup.hidden = true;
   try { e.currentTarget.setPointerCapture(e.pointerId); } catch {} // (a pointer the page didn't see go down can't be captured)
+  // The older styles: the frame follows the finger and the card jumps to the other size as it passes halfway
+  if (state.card.look !== "simple") {
+    resize = { id: e.pointerId, edge: "bottom", y0: e.clientY, h0: SIZE_H[state.size], h: SIZE_H[state.size], jump: true };
+    navigator.vibrate?.(5);
+    return;
+  }
   hosts.card.innerHTML = simpleHTML(state.show, 2); // the whole card, so Up next can fade in as it grows
   markTitleLines();
   const card = hosts.card.querySelector(".wg-simple");
-  const full = card.getBoundingClientRect().height / phoneScale(); // its 4×2 height: 176, or less when it hugs
+  const full = card.getBoundingClientRect().height / phoneScale(); // its 4×2 height: 184, or less when it hugs
   const h0 = state.size === 2 ? full : SIZE_H[1];
   card.classList.add("is-resizing");
   if (edge === "top") hosts.card.classList.add("from-top");
@@ -508,6 +608,16 @@ function startResize(e, edge) {
 function moveResize(e) {
   if (!resize || e.pointerId !== resize.id) return;
   const dy = (e.clientY - resize.y0) / phoneScale();
+  if (resize.jump) {
+    const give = (v, lo, hi) => (v > hi ? hi + Math.min(12, (v - hi) * 0.2) : v < lo ? lo - Math.min(12, (lo - v) * 0.2) : v);
+    const h = give(resize.h0 + dy, SIZE_H[1], SIZE_H[2]);
+    resize.h = h;
+    const size = h > (SIZE_H[1] + SIZE_H[2]) / 2 ? 2 : 1;
+    if (size !== state.size) { state.size = size; render(); navigator.vibrate?.(8); }
+    hosts.card.style.setProperty("--fb", `${h - SIZE_H[size]}px`);
+    placeDots();
+    return;
+  }
   let h = resize.edge === "bottom" ? resize.h0 + dy : resize.h0 - dy;
   const max = resize.edge === "top" ? resize.h0 : resize.full, min = SIZE_H[1];
   // Past a size it gives a little, then stops
@@ -516,6 +626,77 @@ function moveResize(e) {
   resize.h = h;
   setLive(resize, h);
 }
+/* ---------- Resize the Ask widget (its Buttons styles): the bottom dot, 4×1 and 4×2; the side dot, 4×2 and 2×2 ----------
+   As a launcher's: the frame follows the finger and the widget jumps to the next size as the frame passes halfway. */
+/* The bottom and side dots, and the frame's bottom-right corner (no dot drawn, a target all the same): it drags both ways,
+   so one drag goes 4×1 to 2×2 */
+const askDots = { bottom: document.getElementById("rsAskBottom"), side: document.getElementById("rsAskSide"), corner: document.getElementById("rsAskCorner") };
+const ASK_H = { 1: 87, 2: 184 }, ASK_W = { 2: 157, 4: 327 }; // whole cells
+let askRs = null; // { id, edge, x0, y0, w0, h0 }
+function placeAskDots() {
+  requestAnimationFrame(excludeGestures); // after every dot is placed (placeDots calls this first)
+  const on = heldKey === "ask" && hosts.ask.classList.contains("resizable-ask");
+  askDots.bottom.hidden = !on;
+  askDots.side.hidden = !on;
+  askDots.corner.hidden = !on;
+  if (!on) return;
+  const s = phoneScale(), pr = phone.getBoundingClientRect(), hr = hosts.ask.getBoundingClientRect();
+  const fb = parseFloat(hosts.ask.style.getPropertyValue("--fb")) || 0, fr = parseFloat(hosts.ask.style.getPropertyValue("--fr")) || 0;
+  const l = (hr.left - pr.left) / s, t = (hr.top - pr.top) / s, w = hr.width / s, h = hr.height / s;
+  askDots.bottom.style.setProperty("--x", `${l + (w + fr) / 2}px`); askDots.bottom.style.setProperty("--y", `${t + h + fb + 5}px`);
+  askDots.side.style.setProperty("--x", `${l + w + fr + 5}px`); askDots.side.style.setProperty("--y", `${t + (h + fb) / 2}px`);
+  askDots.corner.style.setProperty("--x", `${l + w + fr - 4}px`); askDots.corner.style.setProperty("--y", `${t + h + fb - 4}px`);
+}
+function askStart(e, edge) {
+  if (askRs || resize) return;
+  popup.hidden = true;
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+  askRs = { id: e.pointerId, edge, x0: e.clientX, y0: e.clientY, w0: hosts.ask.offsetWidth, h0: hosts.ask.offsetHeight };
+  navigator.vibrate?.(5);
+}
+function askMove(e) {
+  if (!askRs || e.pointerId !== askRs.id) return;
+  const s = phoneScale(), give = (v, lo, hi) => (v > hi ? hi + Math.min(12, (v - hi) * 0.2) : v < lo ? lo - Math.min(12, (lo - v) * 0.2) : v);
+  let next = state.askSize;
+  if (askRs.edge === "bottom") {
+    const h = give(askRs.h0 + (e.clientY - askRs.y0) / s, ASK_H[1], ASK_H[2]);
+    next = byId(ASK_SIZES, `${state.askSize.cols}x${h > (ASK_H[1] + ASK_H[2]) / 2 ? 2 : 1}`);
+    if (next !== state.askSize) { state.askSize = next; renderAsk(); navigator.vibrate?.(8); }
+    hosts.ask.style.setProperty("--fb", `${h - hosts.ask.offsetHeight}px`);
+  } else if (askRs.edge === "corner") {
+    // Both ways: the width picks 4 or 2 wide, the height 1 or 2 tall
+    const w = give(askRs.w0 + (e.clientX - askRs.x0) / s, ASK_W[2], ASK_W[4]);
+    const cols = w > (ASK_W[2] + ASK_W[4]) / 2 ? 4 : 2;
+    const h = give(askRs.h0 + (e.clientY - askRs.y0) / s, ASK_H[1], ASK_H[2]);
+    const rows = h > (ASK_H[1] + ASK_H[2]) / 2 ? 2 : 1;
+    next = byId(ASK_SIZES, `${cols}x${rows}`);
+    if (next !== state.askSize) { state.askSize = next; renderAsk(); navigator.vibrate?.(8); }
+    hosts.ask.style.setProperty("--fr", `${w - hosts.ask.offsetWidth}px`);
+    hosts.ask.style.setProperty("--fb", `${h - hosts.ask.offsetHeight}px`);
+  } else {
+    const w = give(askRs.w0 + (e.clientX - askRs.x0) / s, ASK_W[2], ASK_W[4]);
+    next = byId(ASK_SIZES, `${w > (ASK_W[2] + ASK_W[4]) / 2 ? 4 : 2}x${state.askSize.rows}`);
+    if (next !== state.askSize) { state.askSize = next; renderAsk(); navigator.vibrate?.(8); }
+    hosts.ask.style.setProperty("--fr", `${w - hosts.ask.offsetWidth}px`);
+  }
+  placeAskDots();
+}
+function askEnd(e) {
+  if (!askRs || e.pointerId !== askRs.id) return;
+  askRs = null;
+  hosts.ask.classList.add("is-snapping");
+  hosts.ask.style.removeProperty("--fb"); hosts.ask.style.removeProperty("--fr");
+  setTimeout(() => hosts.ask.classList.remove("is-snapping"), 220);
+  saveToLink(); renderNow(); placeAskDots();
+}
+for (const dot of Object.values(askDots)) {
+  dot.addEventListener("pointerdown", (e) => { e.preventDefault(); askStart(e, dot.dataset.edge); });
+  dot.addEventListener("pointermove", askMove);
+  dot.addEventListener("pointerup", askEnd);
+  dot.addEventListener("pointercancel", askEnd);
+  dot.addEventListener("click", (e) => e.preventDefault());
+}
+
 /* Slide things from where they were to where a change puts them */
 function flip(els, change) {
   const before = els.map((el) => el.getBoundingClientRect().top);
@@ -536,6 +717,13 @@ function endResize(e) {
   if (!resize || e.pointerId !== resize.id) return;
   const r = resize;
   resize = null;
+  if (r.jump) {
+    hosts.card.classList.add("is-snapping");
+    hosts.card.style.removeProperty("--fb");
+    setTimeout(() => hosts.card.classList.remove("is-snapping"), 220);
+    saveToLink(); renderNow(); placeDots();
+    return;
+  }
   const size = r.h > (SIZE_H[1] + r.full) / 2 ? 2 : 1;
   let finished = false;
   const finish = () => {
@@ -574,9 +762,13 @@ popup.addEventListener("click", (e) => {
   const { group, id } = chip.dataset;
   if (group === "card") state.card = byId(CARD_STYLES, id);
   if (group === "show") state.show = byId(CONTENTS, id);
-  if (group === "bar") state.bar = byId(BAR_STYLES, id);
+  if (group === "bar") {
+    state.bar = byId(BAR_STYLES, id);
+    if (state.bar.voice === "buttons" && state.askSize.rows === 1) state.askSize = byId(ASK_SIZES, "4x2"); // show the buttons
+  }
   if (group === "lang") state.lang = byId(LANGS, id);
   if (group === "logo") state.logo = byId(LOGOS, id);
+  if (group === "asksize") state.askSize = byId(ASK_SIZES, id);
   saveToLink();
   render();
   // Keep it open to try another; redraw its picks and move it if the widget changed height
@@ -596,11 +788,12 @@ function renderNow() {
     <dt>Language</dt><dd>${esc(state.lang.name)}</dd>
     <dt>Thrive logo</dt><dd>${state.card.look !== "simple" ? "Only on the Simple styles" : state.logo.id === "show" ? (state.size === 2 ? "Shown, before the title" : "Shown at 4×2 (not at 4×1)") : "Hidden"}</dd>
     <dt>Card size</dt><dd>${state.card.look !== "simple" ? "4×2 (only the Simple styles resize)" : state.size === 1 ? "4×1, only the next best action" : "4×2, with Up next"}</dd>
-    <dt>Ask bar</dt><dd>${esc(state.bar.name)}</dd>`;
+    <dt>Ask bar</dt><dd>${esc(state.bar.name)}</dd>
+    <dt>Ask size</dt><dd>${{ "4x1": "4×1, just the bar", "4x2": "4×2, the pill and four buttons", "2x2": "2×2, half the row", "2x1": "2×1, half the bar" }[state.askSize.id]}</dd>`;
 }
 document.getElementById("resetStates").addEventListener("click", () => {
   closePopup();
-  Object.assign(state, { card: CARD_STYLES[0], show: CONTENTS[0], bar: BAR_STYLES[0], lang: LANGS[0], logo: LOGOS[0], size: 2 });
+  Object.assign(state, { card: CARD_STYLES[0], show: CONTENTS[0], bar: BAR_STYLES[0], lang: LANGS[0], logo: LOGOS[0], askSize: ASK_SIZES[0], size: 2 });
   saveToLink();
   render();
 });

@@ -106,29 +106,35 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .wallpaper { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
   object-position: calc(var(--page, 0) * 100%) 50%; transition: object-position 380ms var(--ease); } /* the launcher's pan: left half on page 1, right half on page 2 */
 
-.status-bar { position: relative; z-index: 2; flex: none; height: var(--sb, 40px); display: flex; align-items: center; justify-content: space-between; padding: 4px 24px 0; font-size: 14px; font-weight: 500; letter-spacing: 0.1px; }
+.status-bar { position: relative; z-index: 2; flex: none; height: var(--sb, 24px); display: flex; align-items: center; justify-content: space-between; padding: 4px 24px 0; font-size: 14px; font-weight: 500; letter-spacing: 0.1px; }
 .status-icons { display: flex; align-items: center; gap: 6px; }
 .status-icons svg { display: block; }
 
 .pager { position: relative; z-index: 1; flex: 1; min-height: 0; overflow: hidden; touch-action: pan-y; }
 .pages { display: flex; width: 200%; height: 100%; transform: translate3d(calc(var(--page, 0) * -50% + var(--drag, 0px)), 0, 0); transition: transform 380ms var(--ease); }
 .pages.is-dragging { transition: none; }
-.page { width: 50%; height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 8px 16px 8px; }
-.page-top { display: flex; flex-direction: column; gap: 14px; margin: 0 -16px; padding: 0 16px 8px; } /* the page's side room inside it, so the card preview shows the widgets whole */
+/* The emulator launcher's own grid (its DeviceProfile, in this 360 phone's px): 4 columns of 72 with 13 between,
+   the first 16 in; 6 rows of 87 with 10 between, the first 31 from the screen's top. Widgets take whole cells
+   (1 row 87, 2 rows 184; 4 wide 327, 2 wide 157), and the apps sit in theirs. */
+.page { width: 50%; height: 100%; display: flex; flex-direction: column; padding: max(0px, calc(31px - var(--sb, 24px))) 17px 0 16px; }
+.page-1 { display: grid; grid-template-columns: repeat(4, 72px); column-gap: 13px; grid-template-rows: repeat(6, 87px); row-gap: 10px; align-content: start; }
+.page-top { grid-column: 1 / -1; grid-row: 1 / 6; display: flex; flex-direction: column; gap: 10px; margin: 0 -17px 0 -16px; padding: 0 17px 0 16px; } /* the page's side room inside it, so the card preview shows the widgets whole */
 
 /* Clock widget (the board's): the time big, the date and weather under it */
-.clock { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 4px 4px; color: var(--text-strong); }
-.clock-time { font-size: 72px; line-height: 1; font-weight: 400; letter-spacing: -2px; }
-.clock-line { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 24px; font-weight: 500; }
+/* One row (87): the launcher's own clock takes the grid's first row */
+.clock { flex: none; height: 87px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; padding: 0 4px; color: var(--text-strong); }
+.clock-time { font-size: 58px; line-height: 1; font-weight: 400; letter-spacing: -2px; }
+.clock-line { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 22px; font-weight: 500; }
 .clock-weather { display: inline-flex; align-items: center; gap: 4px; }
 .ic-sun { color: #f5b301; }
 
 /* Apps: round icons (Pixel), the name under each */
-.app-row { display: flex; justify-content: space-between; margin-top: auto; padding: 0 4px; }
-.app-grid { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 20px; padding: 16px 4px 0; }
-.app { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; justify-self: center; }
+.app-row { grid-column: 1 / -1; grid-row: 6; display: grid; grid-template-columns: repeat(4, 72px); column-gap: 13px; }
+.app-grid { display: grid; grid-template-columns: repeat(4, 72px); column-gap: 13px; grid-auto-rows: 87px; row-gap: 10px; }
+/* An app's cell (72 × 87): the icon's circle 6 down, the name under it, as the launcher draws them */
+.app { display: flex; flex-direction: column; align-items: center; gap: 9px; width: 72px; height: 87px; padding-top: 6px; justify-self: center; }
 .app-name { max-width: 76px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.1px; color: #fff; text-shadow: 0 1px 2px #00000066; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* white on the dark wallpaper, as the emulator's */
-.icon { position: relative; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; overflow: hidden; background: #fff; transition: transform 150ms ease-out; }
+.icon { position: relative; flex: none; display: grid; place-items: center; width: 53px; height: 53px; border-radius: 50%; overflow: hidden; background: #fff; transition: transform 150ms ease-out; }
 .app:active .icon, .dock .app:active .icon { transform: scale(0.9); }
 .icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* The sketch's PNG icons carry Figma's padding round a 56px squircle in 70px: drawn bigger and pulled into the circle */
@@ -140,16 +146,17 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .icon.glyph { background: var(--tone, #e1e3ff); color: var(--ink, #2c3ab8); }
 .icon.glyph .ic { width: 26px; height: 26px; }
 
-.dots { position: relative; z-index: 1; flex: none; display: flex; justify-content: center; gap: 2px; padding: 6px 0 4px; }
+.dots { position: relative; z-index: 1; flex: none; display: flex; justify-content: center; gap: 2px; padding: 0 0 11px; }
 .dots button { display: grid; place-items: center; width: 16px; height: 16px; }
 .dots button::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: 0.3; transition: opacity 200ms; }
 .dots button[aria-selected="true"]::after { opacity: 0.9; }
 
-.dock { position: relative; z-index: 1; flex: none; display: flex; justify-content: space-between; padding: 8px 20px 0; }
-.g-search { position: relative; z-index: 1; flex: none; display: flex; align-items: center; gap: 16px; height: 52px; margin: 16px 16px 4px; padding: 0 16px; border-radius: 999px; background: var(--launcher-surface-high); }
+/* The dock (hotseat): the grid's columns; the Google bar under it, 26 to 334, 42 tall, 43 off the screen's bottom */
+.dock { position: relative; z-index: 1; flex: none; display: grid; grid-template-columns: repeat(4, 72px); column-gap: 13px; justify-items: center; padding: 0 17px 0 16px; }
+.g-search { position: relative; z-index: 1; flex: none; display: flex; align-items: center; gap: 16px; height: 42px; margin: 21px 26px 19px; padding: 0 12px; border-radius: 999px; background: var(--launcher-surface-high); }
 .g-search svg { display: block; flex: none; }
 .g-space { flex: 1; }
-.dock .app { width: auto; }
+.dock .app { width: auto; height: auto; padding: 0; }
 .gesture-bar { position: relative; z-index: 1; flex: none; height: 24px; display: grid; place-items: center; }
 .gesture-bar .handle { width: 108px; height: 4px; border-radius: 2px; background: #fff; opacity: 0.8; } /* white on the dark wallpaper */
 
@@ -160,11 +167,20 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .widget-host.is-held { z-index: 6; transform: scale(1.02); }
 /* Held: the launcher's frame round it. Only a widget that resizes gets its dots: the Simple card, top and bottom
    (it resizes up and down only). --ft moves the frame's top with the card's while its top dot is dragged. */
-.widget-host.is-held::before { content: ""; position: absolute; inset: calc(var(--ft, 0px) - 6px) -6px -6px; border: 2px solid #fff; border-radius: 30px; pointer-events: none; }
+.widget-host.is-held::before { content: ""; position: absolute; inset: calc(var(--ft, 0px) - 6px) calc(-6px - var(--fr, 0px)) calc(-6px - var(--fb, 0px)) -6px; border: 2px solid #fff; border-radius: 30px; pointer-events: none; }
 .widget-host.resizable.is-held::after { content: ""; position: absolute; inset: calc(var(--ft, 0px) - 10px) -10px -10px; pointer-events: none;
   background:
     radial-gradient(circle, #fff 4.5px, transparent 5px) center top / 10px 10px no-repeat,
     radial-gradient(circle, #fff 4.5px, transparent 5px) center bottom / 10px 10px no-repeat; }
+/* The older styles resize from the bottom only (they jump between sizes): the bottom dot, following the frame (--fb) */
+.widget-host.resizable.jumps.is-held::after { inset: -10px -10px calc(-10px - var(--fb, 0px)); background: radial-gradient(circle, #fff 4.5px, transparent 5px) center bottom / 10px 10px no-repeat; }
+/* The Ask widget's Buttons styles: a bottom dot (4×1, 4×2) and a side dot (4×2, 2×2); --fb and --fr move the frame's
+   bottom and right edge with the finger, then it snaps back to the widget */
+.widget-host.resizable-ask.is-held::after { content: ""; position: absolute; inset: -10px calc(-10px - var(--fr, 0px)) calc(-10px - var(--fb, 0px)) -10px; pointer-events: none; }
+.widget-host.resizable-ask.rs-v.is-held::after { background: radial-gradient(circle, #fff 4.5px, transparent 5px) center bottom / 10px 10px no-repeat; }
+.widget-host.resizable-ask.rs-h.is-held::after { background: radial-gradient(circle, #fff 4.5px, transparent 5px) right center / 10px 10px no-repeat; }
+.widget-host.resizable-ask.rs-v.rs-h.is-held::after { background: radial-gradient(circle, #fff 4.5px, transparent 5px) center bottom / 10px 10px no-repeat, radial-gradient(circle, #fff 4.5px, transparent 5px) right center / 10px 10px no-repeat; }
+.widget-host.is-snapping::before, .widget-host.is-snapping::after { transition: inset 200ms var(--ease); }
 /* Resizing from the top: the card keeps its row while it shrinks into the bottom of it */
 .widget-host.is-settling { transition: transform 220ms var(--ease), height 200ms var(--ease); }
 .widget-host.from-top { padding-top: var(--ft, 0px); } /* a top drag: the cell stays, the card's top comes down */
@@ -173,7 +189,7 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .wg .em { font-weight: inherit; color: var(--text-strong); }
 
 /* The next best action card: white fading to a pale blue (a gradient drawable), rounder corners */
-.wg-card { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; border-radius: 24px; background: linear-gradient(180deg, #fffffff0, #e2ecfceb); }
+.wg-card { flex-direction: column; justify-content: center; align-items: stretch; gap: 12px; padding: 16px; border-radius: 24px; background: linear-gradient(180deg, #fffffff0, #e2ecfceb); }
 .wg-top { display: flex; align-items: center; gap: 12px; }
 .wg-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .wg-title { font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: 0; color: var(--text-strong); }
@@ -201,7 +217,7 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 /* One size every day, as a launcher widget is: 4×2 (two of the launcher's 99dp rows, less its padding). The top
    text sits in the middle of the room above Up next, or of the whole card when nothing is coming. The title stops at
    2 lines and line 2 at 1, so no day can outgrow it. */
-.wg-simple { height: 176px; gap: 14px; }
+.wg-simple { height: 184px; gap: 14px; }
 .wg-simple .wg-top { flex: 1; min-height: 0; }
 .wg-simple .wg-text { gap: 4px; }
 .wg-simple .wg-title { font-size: 22px; line-height: 28px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -217,10 +233,9 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .wg-simple .wg-when { min-width: 0; font-size: 16px; line-height: 22px; font-weight: 500; color: var(--text-strong); white-space: nowrap; }
 .wg-simple .wg-what { flex: 1; min-width: 0; font-size: 16px; line-height: 22px; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* One button for every style that has one (Simple/Bold, /Action, /Destination, Gemini-style): solid brand blue, lighter
-   at the top, with a soft ring. A widget can draw all of it (a layer-list: a stroke for the ring, a gradient fill), which
-   it can't a shadow. It sits in the middle of the words beside it. */
+   at the top, no ring. A widget draws it as a gradient drawable. It sits in the middle of the words beside it. */
 .wg-btn { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; min-width: 40px; padding: 0 16px; border-radius: 999px;
-  background: linear-gradient(180deg, #4f5cef, #3d4ad9); color: #fff; box-shadow: 0 0 0 3px #4754eb2e; font-size: 16px; line-height: 22px; font-weight: 500; white-space: nowrap; }
+  background: linear-gradient(180deg, #4f5cef, #3d4ad9); color: #fff; font-size: 16px; line-height: 22px; font-weight: 500; white-space: nowrap; }
 .wg-btn.is-icon { width: 40px; padding: 0; } /* Simple/Bold: the caret alone */
 .wg-btn .wg-act-orb { width: 24px; height: 24px; margin-left: -8px; } /* Thrive Guide's logo */
 .wg-btn .wg-act-ic { width: 18px; height: 18px; margin-left: -4px; } /* directions */
@@ -236,7 +251,7 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .wg-simple.has-pill.is-resizing .wg-next { bottom: 12px; }
 .wg-simple.has-pill.is-resizing.title-2 .wg-sub { max-height: calc(var(--t) * 44px); }
 /* 4×1 (dragged to one row): only the next best action. The line under the title shows only when the title fits on one. */
-.wg-simple.is-1x { height: 88px; }
+.wg-simple.is-1x { height: 87px; }
 .wg-simple.hug { height: auto; } /* 4×2 with a one-line title: the card hugs its words at the top of its cell */
 /* The Thrive symbol before the title, on its first line: the caret or button stays centred on the words */
 .wg-logo { display: inline-block; width: 20px; height: 20px; margin-right: 8px; vertical-align: -2px; }
@@ -254,14 +269,15 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .wg-bar.delivery { background: var(--text-warning); }
 
 /* Slim: one line, the Ask bar's height and roundness */
-.wg-card.wg-slim { flex-direction: row; align-items: center; gap: 12px; height: 56px; padding: 0 12px 0 16px; border-radius: 28px; }
+.wg-card.wg-slim { flex-direction: row; align-items: center; gap: 12px; height: 56px; padding: 0 16px 0 24px; border-radius: 999px; } /* stretched to its 87 row by setCell: a fully round pill */
 .wg-slim .ic { color: var(--icon-brand); }
 .wg-slim-title { flex: 1; min-width: 0; font-size: 16px; line-height: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wg-slim .wg-chip { align-self: center; }
 .wg-slim .wg-caret { color: var(--icon-weak); }
 
 /* Gemini-style: a tall tile, logo and date along the top, the icon and words centred */
-.wg-card.wg-tall { position: relative; justify-content: center; align-items: center; gap: 8px; min-height: 153px; padding: 36px 20px 14px; text-align: center; }
+/* Gemini-style fills its 4×2 cells (two of the launcher's rows, 184), edge to edge as a widget should */
+.wg-card.wg-tall { position: relative; justify-content: center; align-items: center; gap: 8px; height: 184px; padding: 36px 20px 14px; text-align: center; }
 .wg-tall-top { position: absolute; top: 16px; left: 20px; right: 20px; display: flex; align-items: center; justify-content: space-between; }
 .wg-tall-top img { width: 20px; height: 20px; }
 .wg-tall-date { font-size: 14px; line-height: 20px; color: var(--text-weak); }
@@ -271,10 +287,15 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 .wg-tall-btn { margin-top: 2px; }
 
 /* The Ask bar: Thrive Guide's logo, the turning words, the voice end */
-.wg-ask { align-items: center; gap: 8px; height: 56px; padding: 0 8px 0 16px; border-radius: 28px; background: #fffffff5; }
-.wg-ask.no-orb { padding-left: 20px; }
-.wg-ask-open { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 12px; text-align: left; }
-.wg-orb { flex: none; width: 32px; height: 32px; }
+/* Just the bar: the Google bar's size (42 tall), in the middle of its 4×1 cell. The logo sits in the bar's round end,
+   as far from the left as from the top and bottom ((42 − 24) / 2 = 9); the end icons the same (a 40 target 1 in). */
+#askWidget { display: flex; align-items: center; }
+.wg-ask { align-items: center; gap: 4px; height: 42px; padding: 0 1px 0 9px; border-radius: 21px; background: #fffffff5; }
+.wg-ask .wg-orb { width: 24px; height: 24px; }
+.wg-ask.no-orb { padding-left: 16px; }
+.wg-ask-open { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 8px; text-align: left; }
+.wg-orb { flex: none; width: 28px; height: 28px; }
+.wg-ab-pill .wg-orb { width: 24px; height: 24px; }
 .wg-turning { flex: 1; min-width: 0; overflow: hidden; font-size: 16px; line-height: 22px; color: var(--text-weaker); }
 .wg-turning span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity 250ms ease-out, transform 250ms ease-out; }
 .wg-turning span.out { opacity: 0; transform: translateY(-6px); }
@@ -305,6 +326,8 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 /* Over the frame's dots: a 48px target each, drawn by the frame itself */
 .rs-dot { position: absolute; z-index: 27; left: var(--x, 50%); top: var(--y, 0px); width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: transparent; touch-action: none; cursor: ns-resize; }
 .rs-dot[hidden] { display: none; }
+.rs-dot.rs-side { cursor: ew-resize; }
+.rs-dot.rs-corner { cursor: nwse-resize; }
 .rs-dot:focus-visible { box-shadow: 0 0 0 2px var(--fill-brand-strong); }
 .lp-head { display: flex; align-items: center; gap: 10px; }
 .lp-head img { width: 24px; height: 24px; }
@@ -329,3 +352,51 @@ html.full.system-bars .gesture-bar .handle { display: none; }
 
 /* The notes panel: a swatch beside each colour in the Up next code */
 .kind-sw { display: inline-block; width: 4px; height: 14px; margin: 0 5px -2px 2px; border-radius: 2px; }
+
+/* ---------- The Ask widget's Buttons styles (light, the card's surface): the Ask pill, round buttons under it ---------- */
+.ask-row { flex: none; display: flex; gap: 13px; align-items: flex-start; }
+.ask-row > .widget-host { flex: 1; min-width: 0; }
+.ask-row.is-half > .widget-host { flex: none; width: 157px; } /* two columns */
+.ask-row.is-1row .ask-apps .app:nth-child(n + 3) { display: none; } /* 2×1: one row of apps beside it */
+.ask-apps { flex: none; display: grid; grid-template-columns: repeat(2, 72px); column-gap: 13px; grid-auto-rows: 87px; row-gap: 10px; } /* the other two columns, two rows */
+.ask-apps[hidden] { display: none; }
+/* 16 all round, 12 between: the pill keeps the bar's 42, the buttons take the rest of the cells (98 tall) */
+.wg-ab { flex-direction: column; gap: 12px; height: 184px; padding: 16px; border-radius: 24px; background: linear-gradient(180deg, #fffffff0, #e2ecfceb); }
+.wg-ab-pill { flex: none; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 9px; border-radius: 21px; /* the bar's: 42 tall, the logo 9 in */ background: var(--fill-brand-weaker); text-align: left; }
+.wg-ab-pill .wg-orb { margin: 0; }
+.wg-ab-word { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--text-weak); }
+.wg-ab-row { flex: 1; display: flex; gap: 12px; min-height: 0; }
+.wg-ab-btn { flex: 1; display: grid; place-items: center; border-radius: 999px; /* round ends, as the pill's */ background: var(--fill-brand-weaker); color: var(--icon-brand); }
+.wg-ab-btn .ic { width: 24px; height: 24px; }
+
+.wg-ab-bar .wg-talk { color: var(--icon-brand); }
+.wg-ab-pill, .wg-ab-btn { transition: transform 120ms ease-out; }
+.widget-host:not(.is-held) .wg-ab-pill:active, .widget-host:not(.is-held) .wg-ab-btn:active { transform: scale(0.97); }
+/* 2×1: half the bar, "Ask" in the bar's words colour */
+.wg-ask-half .wg-ab-word { color: var(--text-weaker); font-weight: 400; }
+/* 4×2, as Gemini's: the pill solid brand blue (white words, 5.2:1; the light logo), the buttons rounded squares */
+.wg-ab.is-4x2 .wg-ab-pill { background: var(--fill-brand-strong); }
+.wg-ab.is-4x2 .wg-ab-word { color: #fff; }
+.wg-ab.is-4x2 .wg-turning { color: #ffffffe6; }
+.wg-ab.is-4x2 .wg-ab-btn { border-radius: 20px; }
+/* The older styles at 4×1: only the next best action, one line each (Up next and Gemini-style's header drop out) */
+.wg-card.is-1x:not(.wg-simple) .wg-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.wg-card.is-1x:not(.wg-simple) .wg-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wg-card.is-1x.title-2:not(.wg-simple) .wg-sub { display: none; } /* a two-line title: the subtitle steps aside */
+.wg-card.is-1x .wg-lead { align-self: center; }
+/* Gemini-style at 4×1: the icon, the words and the button in one row */
+.wg-card.wg-tall.is-1x { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 0 16px; text-align: left; }
+.wg-tall.is-1x .wg-tall-top { display: none; }
+.wg-tall.is-1x .wg-tall-main { flex: 1; min-width: 0; display: grid; grid-template-columns: 24px 1fr; column-gap: 12px; align-items: center; justify-items: start; }
+.wg-tall.is-1x .wg-tall-main .ic { grid-row: 1 / 3; }
+.wg-tall.is-1x .wg-title { max-width: 100%; font-size: 18px; line-height: 24px; }
+.wg-tall.is-1x .wg-sub { max-width: 100%; margin-top: 0; }
+.wg-tall.is-1x .wg-tall-btn { flex: none; margin-top: 0; }
+/* Slim at 4×2: its pill on top, Up next under it */
+.wg-card.wg-slim-2 { justify-content: space-between; }
+.wg-slim-row { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px 0 20px; border-radius: 999px; background: #ffffffe6; box-shadow: 0 1px 2px #1f224714; }
+/* (the pill is narrower inside the card: its title may take two lines) */
+.wg-slim-row { height: auto; min-height: 56px; padding-block: 8px; }
+.wg-slim-row .wg-slim-title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.wg-card.wg-slim-2.no-next { justify-content: center; gap: 12px; }
+.wg-slim-more { padding: 0 20px; text-align: left; }

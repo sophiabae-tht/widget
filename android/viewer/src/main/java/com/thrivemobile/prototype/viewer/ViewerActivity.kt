@@ -5,9 +5,12 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import org.json.JSONArray
+import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
 
@@ -23,6 +26,9 @@ import android.webkit.WebViewClient
  * The page sits between the bars, as in Chrome, unless it asks to be drawn behind them with
  * <meta name="system-bars" content="overlay"> (a home screen, whose wallpaper goes under the bars). Then it
  * gets html.system-bars and the bars' heights as --system-top and --system-bottom, to keep its content clear.
+ *
+ * A page can keep Android's back gesture off spots near the screen's sides, as a launcher does for a widget's
+ * resize handles: window.ThriveViewer.exclude(JSON of [{x, y, w, h}] in CSS px), and exclude("[]") to let it go.
  */
 class ViewerActivity : Activity() {
 
@@ -50,6 +56,7 @@ class ViewerActivity : Activity() {
                 override fun onPageFinished(view: WebView, url: String?) = askPage()
             }
         }
+        web.addJavascriptInterface(GestureBridge(), "ThriveViewer")
         setContentView(web)
 
         // Edge to edge, the bars see-through with dark icons (the prototypes are light)
@@ -104,6 +111,22 @@ class ViewerActivity : Activity() {
             )
         } else {
             web.setPadding(0, top, 0, bottom)
+        }
+    }
+
+    /** The page's no-back-gesture spots, in CSS px: turned into the WebView's own pixels (under its top padding) */
+    private inner class GestureBridge {
+        @JavascriptInterface
+        fun exclude(json: String) {
+            val d = resources.displayMetrics.density
+            val list = JSONArray(json)
+            val rects = (0 until list.length()).map { i ->
+                val r = list.getJSONObject(i)
+                val x = (r.getDouble("x") * d).toInt()
+                val y = (r.getDouble("y") * d).toInt() + web.paddingTop
+                Rect(x, y, x + (r.getDouble("w") * d).toInt(), y + (r.getDouble("h") * d).toInt())
+            }
+            runOnUiThread { web.systemGestureExclusionRects = rects }
         }
     }
 
