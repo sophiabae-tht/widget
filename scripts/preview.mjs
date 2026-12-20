@@ -31,7 +31,8 @@ const chromePath = process.env.CHROME_PATH || "/Applications/Google Chrome.app/C
 const port = 9333;
 const profile = mkdtempSync(join(tmpdir(), "preview-chrome-"));
 const chrome = spawn(chromePath, [
-  "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--hide-scrollbars", "about:blank",
+  // --allow-file-access-from-files: CSS mask images (icons drawn with mask-image) load from file:// too
+  "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--hide-scrollbars", "--allow-file-access-from-files", "about:blank",
 ], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const cleanup = async () => {
