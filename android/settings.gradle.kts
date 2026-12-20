@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "widget-prototypes"
-include(":app")
+include(":app", ":viewer")

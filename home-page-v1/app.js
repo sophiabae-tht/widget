@@ -35,21 +35,22 @@ const BAR_STYLES = [
 
 const ASKS = ["Ask me anything", "What should I make for dinner?", "When is my next visit?", "What does lisinopril do?"];
 
-/* Apps: page 1's row above the dock and the dock (the sketch's), page 2 her other apps */
+/* Apps: the emulator's own home screen (its icons, cropped from it): the row above the dock and the dock,
+   with the Thrive app at the dock's end as there; page 2 her other apps */
+const EMU = (n) => `assets/apps/emulator/${n}.png`;
 const APP_ROW = [
-  { name: "Thrive Mobile", thrive: true },
-  { name: "YouTube", src: "assets/apps/youtube.svg" },
-  { name: "Facebook", src: "assets/apps/facebook.svg" },
-  { name: "Google Maps", src: "assets/apps/google-maps.svg" },
+  { name: "Play Store", src: EMU("play-store") },
+  { name: "Gmail", src: EMU("gmail") },
+  { name: "Photos", src: EMU("photos") },
+  { name: "YouTube", src: EMU("youtube") },
 ];
 const DOCK = [
-  { name: "Phone", src: "assets/apps/phone.png", fit: "padded" },
-  { name: "Messages", src: "assets/apps/messages.png", fit: "padded" },
-  { name: "Chrome", src: "assets/apps/chrome.png", fit: "padded" },
-  { name: "Camera", src: "assets/apps/camera.png", fit: "padded" },
+  { name: "Phone", src: EMU("phone") },
+  { name: "Messages", src: EMU("messages") },
+  { name: "Chrome", src: EMU("chrome") },
+  { name: "Thrive Mobile", src: EMU("thrive") },
 ];
 const PAGE_2 = [
-  { name: "Gmail", src: "assets/apps/gmail.png", fit: "logo" },
   { name: "MyHumana", src: "assets/apps/myhumana.webp", fit: "zoom" },
   { name: "CenterWell", src: "assets/apps/centerwell-pharmacy.webp", fit: "zoom" },
   { name: "Calendar", glyph: "calendar-blank-fill", tone: "#d6e3ff", ink: "#1b4fb8" },
@@ -206,7 +207,7 @@ const PAGE_COUNT = 2;
 let page = 0;
 function goTo(n) {
   page = Math.max(0, Math.min(PAGE_COUNT - 1, n));
-  pages.style.setProperty("--page", page);
+  phone.style.setProperty("--page", page); // on the phone: the pages and the wallpaper's pan both follow it
   pages.style.setProperty("--drag", "0px");
   dots.forEach((d, i) => d.setAttribute("aria-selected", String(i === page)));
   document.querySelectorAll(".page").forEach((p, i) => p.toggleAttribute("inert", i !== page));

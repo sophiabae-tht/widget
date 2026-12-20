@@ -6,6 +6,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Home page v1" />
+  <!-- In the emulator's Prototypes app (android/viewer): drawn behind Android's own status and gesture bars, as a home screen is -->
+  <meta name="system-bars" content="overlay" />
   <script>
     // Full screen (?full, or launched from the home screen): just the phone, filling the screen.
     // Set before first paint so the notes never flash.
@@ -15,14 +17,15 @@
   <title>Home page v1 · Android</title>
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <main class="stage">
     <!-- Android Large frame: 360 × 800. .device reserves the phone's scaled size; the frame inside is scaled to fit -->
     <div class="device" id="device">
     <div class="phone" id="phone">
-      <img class="wallpaper" src="assets/wallpaper.webp" alt="" />
+      <!-- The emulator's own wallpaper (Android's default_wallpaper), panned across the pages as the launcher does -->
+      <img class="wallpaper" src="assets/wallpaper.jpg" alt="" />
 
       <header class="status-bar" aria-hidden="true">
         <span class="status-time">8:15</span>
@@ -106,8 +109,8 @@
       <p class="notes-android"><i>Android</i>The long-press popup is the launcher&rsquo;s, not the widget&rsquo;s: on a phone these states would be the widget&rsquo;s configuration activity (android:configure, reconfigurable).</p>
     </aside>
   </main>
-  <script src="fullscreen-guide.js?v=3"></script>
+  <script src="fullscreen-guide.js?v=4"></script>
   <script src="mobile-view-share.js?v=3"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

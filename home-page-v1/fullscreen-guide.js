@@ -14,7 +14,10 @@
   const ua = navigator.userAgent;
   const isIPhone = /iPhone|iPod/.test(ua);
   const isAndroid = /Android/i.test(ua);
-  const isStandalone = () =>
+  // The emulator's Prototypes app (android/viewer): no browser UI, nothing to make full screen. Android's own
+  // status bar stays on screen there, so the prototype hides its copy as in a phone's browser.
+  const inPreviewApp = /ThrivePreview/.test(ua);
+  const isStandalone = () => inPreviewApp ||
     matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true;
   const appName = () => document.querySelector('meta[name="apple-mobile-web-app-title"]')?.content || "this prototype";
 

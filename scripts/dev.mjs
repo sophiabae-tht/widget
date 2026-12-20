@@ -7,6 +7,7 @@
 // prototype's relative asset paths resolve. The Vercel password walls (middleware.js) don't run here.
 
 import { createServer } from "node:http";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -73,8 +74,13 @@ server.on("error", (err) => {
     process.exit(1);
   }
 });
+// Every prototype folder (one with its own index.html), so each link is printed at start
+const prototypes = readdirSync(root, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && !d.name.startsWith(".") && existsSync(join(root, d.name, "index.html")))
+  .map((d) => d.name)
+  .sort();
 server.on("listening", () => {
   console.log(`Dev server: http://${host}:${tryPort}/`);
-  console.log(`Molina:     http://${host}:${tryPort}/molina-flexcard/`);
+  for (const slug of prototypes) console.log(`  ${slug.padEnd(28)} http://${host}:${tryPort}/${slug}/`);
 });
 server.listen(tryPort, host);

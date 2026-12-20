@@ -78,6 +78,13 @@ html.full .phone { box-shadow: none; }
 html.full:not(.no-system-bar) { --sb: 8px; }
 html.full:not(.no-system-bar) .status-bar > * { display: none; }
 html.full .phone { --home-lift: 12px; padding-bottom: var(--home-lift); }
+/* In the emulator's Prototypes app: Android's own status and gesture bars over the page (it hands over their
+   heights); the drawn copies give way to them, the wallpaper still running under both */
+html.full.system-bars { --sb: var(--system-top, 24px); }
+html.full.system-bars .phone { --home-lift: 0px; }
+html.full.system-bars .status-bar > * { display: none; }
+html.full.system-bars .gesture-bar { height: var(--system-bottom, 24px); }
+html.full.system-bars .gesture-bar .handle { display: none; }
 
 /* ---------- The phone: a Pixel home screen ---------- */
 .phone {
@@ -90,7 +97,8 @@ html.full .phone { --home-lift: 12px; padding-bottom: var(--home-lift); }
   /* The Full screen pill (fullscreen-guide.js) in the empty room above page 1's apps */
   --fsg-pill-bottom: calc(296px + var(--home-lift, 0px));
 }
-.wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.wallpaper { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+  object-position: calc(var(--page, 0) * 100%) 50%; transition: object-position 380ms var(--ease); } /* the launcher's pan: left half on page 1, right half on page 2 */
 
 .status-bar { position: relative; z-index: 2; flex: none; height: var(--sb, 40px); display: flex; align-items: center; justify-content: space-between; padding: 4px 24px 0; font-size: 14px; font-weight: 500; letter-spacing: 0.1px; }
 .status-icons { display: flex; align-items: center; gap: 6px; }
@@ -113,7 +121,7 @@ html.full .phone { --home-lift: 12px; padding-bottom: var(--home-lift); }
 .app-row { display: flex; justify-content: space-between; margin-top: auto; padding: 0 4px; }
 .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 20px; padding: 16px 4px 0; }
 .app { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; justify-self: center; }
-.app-name { max-width: 76px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.1px; color: var(--launcher-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-name { max-width: 76px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.1px; color: #fff; text-shadow: 0 1px 2px #00000066; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* white on the dark wallpaper, as the emulator's */
 .icon { position: relative; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; overflow: hidden; background: #fff; transition: transform 150ms ease-out; }
 .app:active .icon, .dock .app:active .icon { transform: scale(0.9); }
 .icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -128,16 +136,16 @@ html.full .phone { --home-lift: 12px; padding-bottom: var(--home-lift); }
 
 .dots { position: relative; z-index: 1; flex: none; display: flex; justify-content: center; gap: 2px; padding: 6px 0 4px; }
 .dots button { display: grid; place-items: center; width: 16px; height: 16px; }
-.dots button::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--launcher-text); opacity: 0.3; transition: opacity 200ms; }
+.dots button::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: 0.3; transition: opacity 200ms; }
 .dots button[aria-selected="true"]::after { opacity: 0.9; }
 
 .dock { position: relative; z-index: 1; flex: none; display: flex; justify-content: space-between; padding: 8px 20px 0; }
-.dock .app { width: auto; }
 .g-search { position: relative; z-index: 1; flex: none; display: flex; align-items: center; gap: 16px; height: 52px; margin: 16px 16px 4px; padding: 0 16px; border-radius: 999px; background: var(--launcher-surface-high); }
 .g-search svg { display: block; flex: none; }
 .g-space { flex: 1; }
+.dock .app { width: auto; }
 .gesture-bar { position: relative; z-index: 1; flex: none; height: 24px; display: grid; place-items: center; }
-.gesture-bar .handle { width: 108px; height: 4px; border-radius: 2px; background: #1f2247; opacity: 0.55; }
+.gesture-bar .handle { width: 108px; height: 4px; border-radius: 2px; background: #fff; opacity: 0.8; } /* white on the dark wallpaper */
 
 /* ---------- The Thrive widgets, drawn as RemoteViews ---------- */
 .widget-host { position: relative; border-radius: 24px; outline: none; transition: transform 220ms var(--ease); touch-action: pan-y; }
